@@ -1,0 +1,10 @@
+Determine whether the AI response adequately covers the one specified focal criterion. Semantically equivalent wording is acceptable; partial or absent coverage is false.
+
+$input_text
+
+<CRITERIA>
+$criteria
+</CRITERIA>
+
+Focal target: the criterion at display position $target_position, with stable ID `$target_id`.
+Return one boolean coverage verdict. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields.

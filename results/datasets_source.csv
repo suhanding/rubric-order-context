@@ -1,0 +1,4 @@
+dataset,scale,targets,fixed_target,clusters,records,bootstrap_draws,human_agreement
+AEOLLM-2,0–10,3360,3200,10,160,5000,Pairwise report accuracy
+RuVerBench,binary,1615,1461,284,284,5000,Label accuracy
+HelpSteer2,0–4,5190,5190,519,1038,5000,Mean attribute Spearman rho

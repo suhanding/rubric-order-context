@@ -1,0 +1,10 @@
+Evaluate only the final candidate response on the one specified focal HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.
+
+$input_text
+
+<CRITERIA>
+$criteria
+</CRITERIA>
+
+Focal target: the criterion at display position $target_position, with stable ID `$target_id`.
+Return one integer score from 0 through 4 using the displayed official scale. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields.

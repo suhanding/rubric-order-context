@@ -1,0 +1,10 @@
+Determine whether the AI response adequately covers every listed criterion. Evaluate each criterion independently. Semantically equivalent coverage is true; partial or absent coverage is false.
+
+$input_text
+
+<CRITERIA>
+$criteria
+</CRITERIA>
+
+Return one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.
+Return exactly: {"scores": {$requested_scores}}

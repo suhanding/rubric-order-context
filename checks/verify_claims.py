@@ -1,0 +1,181 @@
+"""Assert the manuscript's empirical numbers at their displayed precision."""
+from decimal import Decimal, ROUND_HALF_UP
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "results"
+
+
+def read(name):
+    return pd.read_csv(RESULTS / f"{name}.csv")
+
+
+def rounded(value, digits, multiplier=1):
+    return float((Decimal(str(value)) * multiplier).quantize(Decimal(1).scaleb(-digits),
+                                                            rounding=ROUND_HALF_UP))
+
+
+def span(values, expected, *, multiplier=1, digits=1):
+    observed = [rounded(f(values), digits, multiplier) for f in (min, max)]
+    assert observed == list(expected), (observed, expected)
+
+
+def signs(frame):
+    if "p_raw" in frame and frame.p_raw.notna().all():
+        significant = frame.p_raw.lt(.05)
+        effect = frame["effect"] if "effect" in frame else frame["estimate"]
+        return int((significant & effect.gt(0)).sum()), int((significant & effect.lt(0)).sum())
+    return int(frame.ci_low.gt(0).sum()), int(frame.ci_high.lt(0).sum())
+
+
+def design():
+    datasets = read("datasets_source")
+    assert datasets[["targets", "fixed_target", "clusters", "records"]].values.tolist() == [
+        [3360, 3200, 10, 160], [1615, 1461, 284, 284], [5190, 5190, 519, 1038]]
+    assert datasets.scale.tolist() == ["0–10", "binary", "0–4"]
+    assert datasets.bootstrap_draws.eq(5000).all()
+    order = read("design_source").set_index("condition")
+    assert order.to_dict("index") == {
+        "OO": {"criteria_shown": "1 2 3 4 5 6", "scores_requested": "1 2 3 4 5 6"},
+        "RO": {"criteria_shown": "6 5 4 3 2 1", "scores_requested": "1 2 3 4 5 6"},
+        "OR": {"criteria_shown": "1 2 3 4 5 6", "scores_requested": "6 5 4 3 2 1"},
+        "RR": {"criteria_shown": "6 5 4 3 2 1", "scores_requested": "6 5 4 3 2 1"},
+        "J": {"criteria_shown": "1 2 3 4 5 6", "scores_requested": "1 2 3 4 5 6"},
+        "F_O": {"criteria_shown": "1 2 3 4 5 6", "scores_requested": "3"},
+        "F_S": {"criteria_shown": "2 1 3 6 5 4", "scores_requested": "3"},
+        "F_R": {"criteria_shown": "6 5 4 3 2 1", "scores_requested": "3"},
+        "T": {"criteria_shown": "3", "scores_requested": "3"},
+    }
+    counts = pd.read_csv(ROOT / "data/aeollm2_stats/order_accuracy.csv")
+    assert counts.groupby(["model", "condition"]).pair_total.sum().eq(1200).all()
+    assert counts.pair_total.eq(120).all() and 16 * 15 // 2 == 120
+    ruver = pd.read_csv(ROOT / "data/order/ruverbench.csv.gz").groupby("model").target_count
+    assert ruver.apply(lambda n: n.eq(1).sum()).eq(27).all()
+    assert ruver.apply(lambda n: n.gt(1).sum()).eq(1588).all()
+
+
+def order():
+    frame = read("figure1_source")
+    assert frame.groupby(["dataset", "measure"]).size().eq(6).all()
+    assert signs(frame[frame.measure.str.endswith("_excess")]) == (36, 0)
+    ruver = frame[frame.dataset.eq("ruverbench")].groupby("measure").estimate
+    span(ruver.get_group("criterion_order"), (6.3, 22.7), multiplier=100)
+    span(ruver.get_group("score_order"), (4.8, 20.9), multiplier=100)
+    assert round(100 * ruver.get_group("repeat").max(), 1) == .5
+    axes = read("axis_tests")
+    assert axes.assign(larger=axes.estimate.gt(0)).groupby("dataset").larger.sum().to_dict() == {
+        "aeollm2": 6, "ruverbench": 0, "helpsteer2": 3}
+    flips = read("report_pair_flips").query('metric == "strict_flips"')
+    assert signs(flips[flips.estimand.eq("minus_repeat")]) == (12, 0)
+    rates = flips[flips.estimand.eq("rate")]
+    for comparison, expected in (("repeat", (.2, 5.5)), ("criterion_order", (6.1, 37.8)),
+                                 ("score_order", (7.4, 39.0))):
+        span(rates[rates.comparison.eq(comparison)].effect, expected, multiplier=100)
+    llama = rates[rates.model.eq("llama-3.1-8b-instruct")].set_index("comparison").effect
+    assert round(llama["repeat"] * 100, 1) == .2
+    assert llama[["criterion_order", "score_order"]].gt(.37).all()
+    tau = read("report_ranking_stability").query('model == "llama-3.1-8b-instruct"').set_index("comparison")
+    assert tau.kendall_tau_b.round(3).to_dict() == {"repeat": .995, "criterion_order": .227, "score_order": .200}
+    agreement = read("order_agreement")
+    ruver = agreement[agreement.dataset.eq("ruverbench")]
+    assert len(ruver) == 12 and ruver.effect.lt(0).all() and signs(ruver) == (0, 11)
+    span(-ruver.effect, (1.3, 9.6), multiplier=100)
+    others = agreement[agreement.dataset.ne("ruverbench")]
+    assert len(others) == 24 and signs(others) == (4, 1)
+    position = read("ruverbench_position_effects").query(
+        'population == "multiple_criteria" and group == "later_minus_earlier"')
+    criterion = position[position.axis.eq("criterion_order")]
+    for outcome, sign, expected in (("covered", 1, (2.4, 5.6)), ("accuracy", -1, (1.7, 4.9))):
+        all_labels = criterion[criterion.label.eq("all") & criterion.outcome.eq(outcome)]
+        significant = all_labels[all_labels.p_raw.lt(.05) & (sign * all_labels.effect).gt(0)]
+        assert len(all_labels) == 6 and len(significant) == 5
+        span(sign * significant.effect, expected, multiplier=100)
+    accuracy = criterion[criterion.outcome.eq("accuracy")]
+    assert signs(accuracy[accuracy.label.eq("0")]) == (0, 5)
+    assert signs(accuracy[accuracy.label.eq("1")])[1] == 0
+    assert signs(position.query('axis == "score_order" and outcome == "covered" and label == "all"'))[0] == 0
+
+
+def surrounding():
+    figure = read("figure2_source")
+    assert figure.groupby(["dataset", "measure"]).size().eq(6).all()
+    raw = figure.groupby(["dataset", "measure"]).estimate
+    span(raw.get_group(("ruverbench", "F_S_raw")), (6.6, 13.8), multiplier=100)
+    assert round(100 * raw.get_group(("ruverbench", "F_O_matched_repeat")).max(), 1) == .6
+    for ds, t_range, j_range, multiplier, digits in (
+        ("ruverbench", (11.3, 22.3), (13.6, 29.9), 100, 1),
+        ("aeollm2", (.23, .73), (.40, .79), 1, 2),
+        ("helpsteer2", (.19, .37), (.20, .44), 1, 2),
+    ):
+        span(raw.get_group((ds, "T_raw")), t_range, multiplier=multiplier, digits=digits)
+        span(raw.get_group((ds, "J_raw")), j_range, multiplier=multiplier, digits=digits)
+    ratios = read("reversal_ratios").groupby("dataset").F_S_over_F_R
+    for ds, expected in (("aeollm2", (56, 62)), ("ruverbench", (59, 78)), ("helpsteer2", (25, 53))):
+        span(ratios.get_group(ds), expected, multiplier=100, digits=0)
+    distances = read("score_distances").query('anchor == "matched_runs"')
+    assert signs(distances[distances.measure.str.endswith("_excess")]) == (54, 0)
+    gaps = read("paired_gaps").query('anchor == "matched_runs" and measure == "raw"')
+    assert signs(gaps[gaps.comparison.eq("T_minus_F_S")]) == (18, 0)
+    joint = gaps[gaps.comparison.eq("J_minus_T")]
+    assert len(joint) == 18 and joint.estimate.gt(0).sum() == 15 and signs(joint) == (13, 2)
+
+
+def agreement():
+    display = read("agreement_display")
+    assert len(display) == 90 and not display.duplicated(["dataset", "model", "comparison"]).any()
+    expected = pd.read_csv(ROOT / "checks/agreement_expected.csv")
+    pd.testing.assert_frame_equal(display[expected.columns], expected)
+    assert display[["effect", "ci_low", "ci_high"]].notna().all().all()
+    assert display.bold.eq(display.p_raw.lt(.05)).all()
+    frame = read("surrounding_agreement")
+    assert frame.groupby("comparison").size().eq(18).all()
+    for comparison, expected in (("J_minus_F_O", (5, 1)), ("T_minus_F_O", (10, 0)),
+                                 ("T_minus_J", (5, 2)), ("F_S_minus_F_O", (2, 1))):
+        assert signs(frame[frame.comparison.eq(comparison)]) == expected
+    reordering = frame[frame.comparison.eq("F_S_minus_F_O")]
+    assert signs(reordering[reordering.dataset.eq("ruverbench")]) == (2, 0)
+    assert signs(reordering[reordering.dataset.eq("helpsteer2")]) == (0, 1)
+    ruver = frame[frame.dataset.eq("ruverbench")].set_index(["model", "comparison"])
+    span(ruver.xs("T_minus_F_O", level="comparison").effect, (3.9, 16.9), multiplier=100)
+    assert round(ruver.loc[("gemma-3-27b-it", "J_minus_F_O"), "effect"] * 100, 1) == 20.9
+    assert round(ruver.loc[("gemma-3-12b-it", "T_minus_J"), "effect"] * 100, 1) == 11.6
+    for condition, expected in (("T_minus_J", [-4.0, -6.7, -1.3]), ("T_minus_F_O", [16.9, 14.1, 19.8])):
+        observed = ruver.loc[("gemma-3-27b-it", condition), ["effect", "ci_low", "ci_high"]]
+        np.testing.assert_array_equal(np.round(observed.astype(float) * 100, 1), expected)
+    rates = read("ruverbench_label_rates").set_index(["model", "human_label", "measure"])
+    for model, label, expected in (("qwen3.5-9b", 1, [88.4, 34.8, 78.1]),
+                                   ("gemma-3-27b-it", 0, [52.7, 88.0, 61.2])):
+        observed = [round(100 * rates.loc[(model, label, c), "estimate"], 1) for c in ("J", "F_O", "T")]
+        assert observed == expected
+
+
+def bootstrap_pvalues():
+    scores = read("score_change_pvalues")
+    agreement = read("human_agreement_pvalues")
+    for frame, size in ((scores, 90), (agreement, 108)):
+        assert len(frame) == size
+        assert not frame.duplicated(["dataset", "model", "comparison"]).any()
+        assert frame.groupby("comparison").size().eq(18).all()
+        assert frame.draws.eq(5000).all()
+        expected = (2 * (frame[["draws_le_zero", "draws_ge_zero"]].min(axis=1) + 1)
+                    / (frame.draws + 1)).clip(upper=1)
+        np.testing.assert_allclose(frame.p_raw, expected, rtol=0, atol=5.1e-11)
+    for comparisons, size, bound in (
+        (["criterion_order_excess", "score_order_excess"], 36, .001),
+        (["F_S_excess"], 18, .001),
+        (["T_minus_F_S"], 18, .002),
+    ):
+        selected = scores[scores.comparison.isin(comparisons)]
+        assert len(selected) == size and selected.p_raw.lt(bound).all()
+    removal = agreement.query("dataset == 'ruverbench' and comparison == 'T_minus_F_O'")
+    assert len(removal) == 6 and removal.p_raw.lt(.01).all()
+
+
+if __name__ == "__main__":
+    for check in (design, order, surrounding, agreement, bootstrap_pvalues):
+        check()
+    print("Manuscript claim assertions passed")

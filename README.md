@@ -1,0 +1,46 @@
+# Beyond Criterion Position
+
+CPU reproduction artifact for *Beyond Criterion Position: Order and Context Effects in Rubric-Based LLM Evaluation*. The supplied numerical records are sufficient to rebuild the results without models or benchmark downloads.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+bash analysis/reproduce.sh
+```
+
+The command verifies the manifest, recomputes the results, checks the manuscript's numerical assertions, and compares the generated outputs against the release. Pass an empty output directory as the first argument to retain the generated files.
+
+| Manuscript item | Source files | Reproduction |
+| --- | --- | --- |
+| Tables 1–2, datasets and conditions | [Dataset source](results/datasets_source.csv), [condition source](results/design_source.csv), [prompt construction](prompts/build.py) | `bash analysis/reproduce.sh` |
+| RQ1 and Figure 1 | [Figure source](results/figure1_source.csv), [report-pair flips](results/report_pair_flips.csv), [ranking stability](results/report_ranking_stability.csv), [signed position effects](results/ruverbench_position_effects.csv) | `bash analysis/reproduce.sh` |
+| RQ2 and Figure 2 | [Figure source](results/figure2_source.csv), [paired gaps](results/paired_gaps.csv), [F_S/F_R ratios](results/reversal_ratios.csv) | `bash analysis/reproduce.sh` |
+| RQ3 and Table 3 | [90 displayed cells and intervals](results/agreement_display.csv), [order agreement](results/order_agreement.csv), [surrounding agreement, including F_S](results/surrounding_agreement.csv), [RuVerBench label-conditional rates](results/ruverbench_label_rates.csv) | `bash analysis/reproduce.sh` |
+| Numerical claims in the main text | [Claim-to-row index](results/claims.md) | `bash analysis/reproduce.sh` |
+
+## Analysis details
+
+- [Score-change tests](results/score_change_pvalues.csv) and [human-agreement tests](results/human_agreement_pvalues.csv) report two-sided paired-bootstrap p-values. From the 5,000 draws, take the smaller of the counts at or below zero and at or above zero, denoted by `k`. The reported p-value is `min(1, 2 * (k + 1) / 5001)`. Draws within `1e-12` of zero count in both tails. Table 3 marks raw p-values below 0.05 in bold.
+- RQ1 uses both repeats of the four criterion order × score order combinations. Each order comparison averages both edges that change only the specified order. The RuVerBench score-change analysis excludes 27 single-criterion targets, leaving 1,588. Table 3 uses all 1,615 RuVerBench targets for its two order contrasts, each against (O,O). See [data documentation](data/README.md).
+- RQ2 uses matched targets and repeat-specific differences. The excess subtracts the average within-condition repeat distance across the two conditions. Figure 2 displays the descriptive F_O repeat from the runs matched to F_S. J and T distances use the F_O pair from their scoring-scope comparison.
+- For Qwen3.5-9B and Gemma-3-12B on AEOLLM-2, both reorder comparisons use separately collected original-order controls. F_R and F_S each retain their own original pair. The corresponding columns are documented in [data](data/README.md). The additional `shared_F_O` sensitivity in [paired gaps](results/paired_gaps.csv) uses the scoring-scope F_O pair for all three distances.
+- All reported confidence intervals are pointwise 95% paired intervals from 5,000 cluster draws. AEOLLM-2 resamples questions, RuVerBench resamples answers within source, and HelpSteer2 resamples prompts. The analysis uses fixed seeds and a fixed draw order for each comparison. The supplementary [axis tests](results/axis_tests.csv) report separate Holm-adjusted sign-flip tests. The bootstrap p-values and confidence intervals reported in the paper are unadjusted.
+- Table 3 displays percentage-point changes for AEOLLM-2 and RuVerBench and changes in mean attribute Spearman correlation for HelpSteer2. [The 90 display rows](results/agreement_display.csv) contain unrounded estimates and intervals to the precision of the numerical release. [Surrounding agreement](results/surrounding_agreement.csv) adds all 18 F_S comparisons omitted from Table 3.
+
+## Inference settings
+
+The documented serving runs used vLLM 0.25.1, a 32,768-token context, temperature zero and schema-constrained score-only responses. Qwen models disabled thinking. AEOLLM-2 instructions were in Chinese and the other instructions were in English. The RQ1 generation caps were 256 tokens for AEOLLM-2 and HelpSteer2 and 1,024 for RuVerBench. Single-score caps were 256 for AEOLLM-2 and 128 for both other datasets. Prompts passed tokenizer-native full-payload checks. [Prompt templates and synthetic example](prompts/README.md).
+
+| Model | Model repository | Resolved checkpoint revision |
+| --- | --- | --- |
+| Qwen3.5-9B | Qwen/Qwen3.5-9B | `c202236235762e1c871ad0ccb60c8ee5ba337b9a` |
+| Qwen3.5-27B | Qwen/Qwen3.5-27B | `fc05daec18b0a78c049392ed2e771dde82bdf654` |
+| Gemma-3-12B | google/gemma-3-12b-it | `96b6f1eccf38110c56df3a15bffe176da04bfd80` |
+| Gemma-3-27B | google/gemma-3-27b-it | `005ad3404e59d6023443cb575daa05336842228a` |
+| Llama-3.1-8B | meta-llama/Llama-3.1-8B-Instruct | `0e9e39f249a16976918f6564b8830bc894c89659` |
+| Llama-3.3-70B | meta-llama/Llama-3.3-70B-Instruct | `6f6073b423013f6a7d4d9f39144961bfbfbc386b` |
+
+For Gemma-3-12B and Llama-3.1-8B, the table lists revisions from other runs because the checkpoint revisions of the cached AEOLLM-2 `J` runs were not recorded. Those `J` runs used schema-constrained score arrays keyed by dimension, while the RQ1 template uses stable criterion IDs as score keys.
+
+The [data documentation](data/README.md) describes the numerical schemas, sources and licenses.
