@@ -10,7 +10,11 @@
 
 `order/<dataset>.csv.gz` has one row per model, response and target. `OO`, `RO`, `OR` and `RR` give criterion order first and score order second, where O means original and R means reversed. The suffix gives repeat 1 or 2. `target_index` is zero-based and `target_count` is the original criterion-list length when these columns are present. The primary RuVerBench score-change comparison uses the 1,588 targets from lists with at least two criteria.
 
-`surrounding/<dataset>.csv.gz` contains two scores for each of J, F_O, F_S, F_R and T. `surrounding_active` identifies the matched comparison population. `F_O_matched_*` is the original-order pair used for the F_S comparison. `F_O_full_reverse_*` records the separately collected original pair for the F_R comparison where applicable. Blank values in these auxiliary columns occur where the alternate reference is unnecessary or the target lies outside the matched comparison.
+`surrounding/<dataset>.csv.gz` records two runs of J, F_O, F_S, F_R and T. F_S reverses the criteria on each side of the target while keeping the target in place. At least one side must contain two or more criteria. Use rows with `surrounding_active = True` for the matched score-change comparisons, including the comparison of F_S with F_R.
+
+On AEOLLM-2, each model has 3,360 rows. In each run, `F_S_*` and its original-order control `F_O_matched_*` contain scores for the 3,200 eligible targets and are blank for the other 160. J, F_O, F_R and T retain all 3,360 scores. [Report-level agreement](#agreement-levels) uses pair summaries based on complete reports. On RuVerBench and HelpSteer2, every row in the surrounding files is eligible (1,461 and 5,190 targets per model, respectively).
+
+For the [paired gaps](../results/paired_gaps.csv), `matched_runs` uses `F_O_matched` for F_S and the scoring-scope `F_O` for J and T. The `shared_F_O` sensitivity analysis uses the scoring-scope runs for all three.
 
 `model` identifies the scoring model. `cluster_id` is the question, answer or prompt being resampled. `record_id` identifies a scored report, answer or response. `target_id` identifies a criterion or attribute within the record. RuVerBench `source` identifies its public benchmark stratum. HelpSteer2 response and prompt IDs refer to the frozen validation split. Score scales are 0–10 for AEOLLM-2, binary for RuVerBench and 0–4 for HelpSteer2.
 
@@ -45,10 +49,12 @@ The [absolute levels](../results/agreement_levels.csv) cover six models and thre
 | --- | --- | --- |
 | `order` | OO, RO, OR, RR | OO |
 | `scope` | F_O, J, T | F_O from the scoring-scope runs |
-| `fixed_target` | F_O, F_S | F_O_matched |
-| `full_reversal` | F_O, F_R | F_O_matched, except for the two separate controls below |
+| `fixed_target` | F_O, F_S | F_O_matched (F_O for AEOLLM-2 Llama-3.3-70B) |
+| `full_reversal` | F_O, F_R | Same as `fixed_target`, except for the two AEOLLM-2 models below |
 
-For AEOLLM-2, Qwen3.5-9B and Gemma-3-12B use `F_O_full_reverse` for F_R. The other four models share the original-order runs across the two reorderings. Llama-3.3-70B also shares these runs with the scope comparison on all three datasets. For that model the AEOLLM-2 counts use `F_O` from [surrounding accuracy](aeollm2_stats/surrounding_accuracy.csv). The two external datasets retain the identical scores in both control columns. Their J scores reuse OO on the eligible targets.
+**F_S and F_R.** On AEOLLM-2, Qwen3.5-9B and Gemma-3-12B use two separately collected pairs of original-order runs. F_S uses `F_O_matched` (E13-A0) and F_R uses `F_O_full_reverse` (E10-C0). The latter columns contain all 3,360 scores per run for these two models and are blank for the other four. In all other model–dataset combinations, F_S and F_R share the same original-order runs.
+
+**Scoring scope and reordering.** On all three datasets, Llama-3.3-70B uses the same F_O runs for scoring scope and reordering. Its `F_O` and `F_O_matched` scores agree on every eligible target in both runs. For this model, AEOLLM-2 agreement uses the complete `F_O` counts from [surrounding accuracy](aeollm2_stats/surrounding_accuracy.csv). The other five models use separate F_O runs for scoring scope and reordering. On RuVerBench and HelpSteer2, all six models reuse OO scores for J on the eligible targets.
 
 For each run, `n_per_run` counts 1,200 report pairs for AEOLLM-2, 1,615 requirements for RuVerBench order comparisons or 1,461 for its other designs, and 5,190 attribute ratings for HelpSteer2. The two accuracy measures divide `correct_1` and `correct_2` by this denominator. For HelpSteer2 the correct-count fields are empty. We compute Spearman correlation separately for each attribute over 1,038 responses using average ranks for ties, then average the five correlations. In all cases `mean_agreement` averages the two run estimates.
 
