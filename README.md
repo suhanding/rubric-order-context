@@ -8,6 +8,8 @@ We study how an LLM judge scores an answer when we change the order of the crite
 
 This repository reproduces the analysis from saved numerical scores, annotation extracts and aggregate counts. After setup, it runs offline on a CPU. The [prompt examples](prompts/README.md) illustrate all nine conditions with synthetic inputs. Running the judges again would require the original benchmark inputs and model checkpoints.
 
+The included annotation extracts have [dataset-specific licenses](data/README.md#sources-and-terms). The RuVerBench labels are for **noncommercial use only**.
+
 ## Reproduce the results
 
 Use Python 3.12 and Bash from the repository root. On Linux or macOS, run the following commands.
@@ -98,9 +100,13 @@ Suhan Ding, Hanpei Fang, and Tetsuya Sakai. 2027. **Beyond Criterion Position: O
 
 [Download BibTeX](citation.bib) · [CITATION.cff](CITATION.cff) · [Dataset citations](data/README.md#sources-and-terms)
 
-## License and data use
+## License
 
-The [MIT license](LICENSE) covers the code and original documentation. The annotation extracts have separate terms. The [HelpSteer2 ratings](data/README.md#helpsteer2) use CC BY 4.0. The [RuVerBench coverage labels](data/README.md#ruverbench) use **CC BY-NC 4.0**, which restricts commercial use. For [AEOLLM-2](data/README.md#aeollm-2), we provide model scores and aggregate counts. The original benchmarks and model checkpoints remain subject to their respective terms.
+The code and original documentation in this repository are released under the [MIT License](LICENSE).
+
+The numerical annotation extracts retain their original licenses. [HelpSteer2 ratings](data/README.md#helpsteer2) are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and [RuVerBench coverage labels](data/README.md#ruverbench) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). For [AEOLLM-2](data/README.md#aeollm-2), we provide model predictions and aggregate statistics only.
+
+See the [data documentation](data/README.md#sources-and-terms) for attribution, modifications, and dataset-specific terms. Reuse of the original datasets and models remains subject to their respective licenses.
 
 ## Acknowledgments
 

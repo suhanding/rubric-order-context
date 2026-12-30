@@ -1,5 +1,7 @@
 # Numerical records
 
+**Data licensing.** The annotation extracts in this directory are subject to their original licenses. See [Sources and terms](#sources-and-terms) for details.
+
 | Dataset | Order targets per model | Surrounding targets per model | Active surrounding targets per model | Resampling unit |
 | --- | ---: | ---: | ---: | --- |
 | AEOLLM-2 | 3,360 | 3,360 | 3,200 | Question, equal weight for score changes |

@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) Suhan Ding, Hanpei Fang, and Tetsuya Sakai
+Copyright (c) 2026 Suhan Ding, Hanpei Fang, and Tetsuya Sakai
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Scope of this notice
-
-The MIT license above covers the code and original documentation in this
-repository. The annotation extracts retain their source licenses. See
-data/README.md for attribution, terms and the scope of each extract. This
-notice grants no additional rights to the benchmarks or model weights.
