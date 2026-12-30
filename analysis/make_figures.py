@@ -1,15 +1,18 @@
-"""Render the paper’s figures from recomputed numerical results."""
+"""Render the paper figures and the question-level supplement from rebuilt results."""
 from __future__ import annotations
 
+from io import StringIO
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 
 from common import DATASETS, MODELS
+from rq1_order import QUESTIONS
 
 LABELS = ["Qwen3.5-9B", "Qwen3.5-27B", "Gemma-3-12B", "Gemma-3-27B",
           "Llama-3.1-8B", "Llama-3.3-70B"]
@@ -114,7 +117,82 @@ def make_figure(name: str, source, destination) -> None:
     plt.close(figure)
 
 
+def question_flip_figure(data: pd.DataFrame) -> Figure:
+    """Plot strict flips by original question ID, with one panel per judge."""
+    rows = data.set_index(["model", "question_id"], verify_integrity=True)
+    if len(rows) != len(MODELS) * len(QUESTIONS) or not rows.observations_per_rate.eq(480).all():
+        raise ValueError("Expected 480 comparisons for every AEOLLM-2 model and question")
+
+    ink, muted = "#162B3F", "#455B6E"
+    series = [
+        ("repeat", "Same-prompt repeat", "^", "#505F70", -.215),
+        ("criterion_order", "Criterion-order reversal", "o", "#006CA6", 0),
+        ("score_order", "Score-order reversal", "s", "#BE4A13", .215),
+    ]
+    figure = Figure(figsize=(12.25, 9.8), facecolor="white")
+    axes = figure.subplots(3, 2)
+    figure.subplots_adjust(left=.077, right=.984, bottom=.111, top=.822, wspace=.18, hspace=.50)
+    figure.text(.037, .951, "Report-pair ranking flips by question", color=ink, weight="bold", size=20)
+    figure.text(.038, .916, "AEOLLM-2   /   Strict preference reversals across six judges and ten questions",
+                size=12, color=muted)
+    handles = [Line2D([], [], marker=marker, markersize=7, linestyle="none", color=color, label=label)
+               for _, label, marker, color, _ in series]
+    figure.legend(handles=handles, loc="upper left", bbox_to_anchor=(.031, .895), ncol=3,
+                  frameon=False, columnspacing=2.2, handlelength=1.15, handletextpad=.38,
+                  borderaxespad=0, fontsize=11.5, labelcolor=ink)
+
+    x = np.arange(len(QUESTIONS))
+    for model, label, axis in zip(MODELS, LABELS, axes.flat, strict=True):
+        panel = rows.loc[model].loc[list(QUESTIONS)]
+        axis.set_ylim(-3.4, 53.4)
+        axis.set_xlim(-.52, len(x) - .48)
+        ticks = range(0, 51, 10)
+        axis.set_yticks(ticks, [f"{i}%" for i in ticks], fontsize=10)
+        axis.set_xticks(x, QUESTIONS, fontsize=10.5)
+        axis.tick_params(length=0, pad=5, labelcolor=muted)
+        axis.spines[:].set_visible(False)
+        axis.set_axisbelow(True)
+        axis.grid(axis="y", linewidth=.65, color="#DFE6EC")
+        axis.axhline(0, color="#A4B4C2", linewidth=.7)
+        axis.text(0, 1.075, label, transform=axis.transAxes, va="center", color=ink,
+                  fontsize=13, weight="bold")
+        axis.text(.584, 1.075, "Mean", transform=axis.transAxes, ha="right", va="center",
+                  color=muted, fontsize=10)
+        for i, (key, _, marker, color, offset) in enumerate(series):
+            counts = panel[f"{key}_flips"]
+            rates = counts / panel.observations_per_rate
+            if not rates.between(0, .50).all():
+                raise ValueError(f"Check the flip-rate axis limits for {model} ({key})")
+            axis.scatter(x + offset, 100 * rates, s=34, marker=marker, color=color,
+                         linewidths=0, zorder=3, label=key)
+            mean = counts.sum() / panel.observations_per_rate.sum()
+            axis.text(.706 + i * .139, 1.075, f"{mean:.1%}", ha="right", va="center",
+                      transform=axis.transAxes, fontsize=10.5, color=color, weight="bold")
+    figure.text(.51, .052, "Question ID", fontsize=11.5, ha="center", color=ink, weight="bold")
+    figure.text(.51, .018, "Each rate uses 480 comparisons of 120 report pairs. "
+                "Ties count as non-flips. Means use all ten questions.",
+                ha="center", color=muted, fontsize=10.4)
+    return figure
+
+
+def make_question_flips(source, destination):
+    data = pd.read_csv(source / "report_pair_flips_by_question.csv")
+    # Keep SVG IDs, metadata and line endings stable across runs and checkouts.
+    with plt.rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "path",
+                         "svg.hashsalt": "aeollm2-question-flips"}):
+        figure = question_flip_figure(data)
+        svg = StringIO()
+        figure.savefig(svg, format="svg", metadata={
+            "Title": "AEOLLM-2 report-pair ranking flips by question", "Date": None,
+        })
+    lines = (line.rstrip() for line in svg.getvalue().splitlines())
+    (destination / "report_pair_flips_by_question.svg").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
 def run(source, destination):
-    style()
-    for name in FIGURES:
-        make_figure(name, source, destination)
+    with plt.rc_context():
+        style()
+        for name in FIGURES:
+            make_figure(name, source, destination)
+    make_question_flips(source, destination)

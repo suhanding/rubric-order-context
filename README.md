@@ -30,14 +30,16 @@ python -m pip install -r requirements.txt
 bash analysis/reproduce.sh
 ```
 
-The script verifies [file checksums](manifest.json), rebuilds the results, checks the paper's numerical claims and compares the outputs with the committed files. A successful run ends with `All regenerated CSVs, figures, and tables match the release`. To keep the 28 CSVs, six tables and two figures, run `bash analysis/reproduce.sh rebuilt` with a new or empty directory. To run the offline unit tests, use `python -m unittest discover -s checks`.
+The script verifies [file checksums](manifest.json), rebuilds the results, checks the paper's numerical claims and compares the outputs with the committed files. A successful run ends with `All regenerated CSVs, figures, and tables match the release`.
+
+To keep the 28 CSVs, six tables, two paper figures (PDF) and one supplementary figure (SVG), run `bash analysis/reproduce.sh rebuilt` with a new or empty directory. The [plotting script](analysis/make_figures.py) draws all three figures from the rebuilt CSVs. To run the offline unit tests, use `python -m unittest discover -s checks`.
 
 ## Find a result
 
 | Question | Paper and outputs | Numerical records |
 | --- | --- | --- |
 | What did each judge see and score? | [Table 1. Datasets](tables/datasets.md) · [Table 2. Conditions](tables/design.md) · [Prompts](prompts/README.md) | [Datasets](results/datasets_source.csv) · [Conditions](results/design_source.csv) |
-| RQ1. How does order affect scores and rankings? | [Figure 1](figures/order_repeat.pdf) · [Flips by question](results/report_pair_flips_by_question.csv) | [Figure data](results/figure1_source.csv) · [Pair flips](results/report_pair_flips.csv) · [Ranking stability](results/report_ranking_stability.csv) · [Position effects](results/ruverbench_position_effects.csv) |
+| RQ1. How does order affect scores and rankings? | [Figure 1](figures/order_repeat.pdf) · [Flips by question](figures/report_pair_flips_by_question.svg) | [Figure 1 data](results/figure1_source.csv) · [By question](results/report_pair_flips_by_question.csv) · [Pair flips](results/report_pair_flips.csv) · [Ranking stability](results/report_ranking_stability.csv) · [Position effects](results/ruverbench_position_effects.csv) |
 | RQ2. What changes when surrounding criteria change? | [Figure 2](figures/surrounding.pdf) · [Reversal ratios](results/reversal_ratios.csv) | [Figure data](results/figure2_source.csv) · [Paired gaps](results/paired_gaps.csv) |
 | RQ3. How do scores agree with human judgments? | [Table 3](tables/agreement.tex) · [90 estimates and intervals](results/agreement_display.csv) | [Order](results/order_agreement.csv) · [Scoring scope and surrounding criteria](results/surrounding_agreement.csv) · [Label-specific rates](results/ruverbench_label_rates.csv) |
 
@@ -53,7 +55,11 @@ The [claim index](results/claims.md) gives the row filters for the paper's numer
 
 The first letter in `OO`, `RO`, `OR` and `RR` gives the order of the criteria. The second gives the requested score order. O denotes the original order and R the reverse.
 
-**Reversing one order.** The [question-level results](results/report_pair_flips_by_question.csv) give strict flip counts and rates for each of six models on each of ten AEOLLM-2 questions. For each question, both reversal rates exceed the repeat rate for every model. Each rate pools four comparisons of the same 120 report pairs. The [counting rules](data/README.md#aeollm-2-report-pairs) list those comparisons.
+**Reversing one order.** On all ten AEOLLM-2 questions, each of the six judges flips more report-pair preferences when we reverse either order than when we repeat the same prompt. A flip occurs when the judge strictly prefers one report in a pair and then strictly prefers the other. Each rate pools [four comparisons of the same 120 pairs](data/README.md#aeollm-2-report-pairs).
+
+![AEOLLM-2 strict flip rates by question for six judges. Triangles show repeats, circles show criterion-order reversals and squares show score-order reversals.](figures/report_pair_flips_by_question.svg)
+
+The horizontal axis retains the original question IDs. The three means in each panel follow the legend order. For example, reversing the requested score order flips 39.0% of preferences for Llama-3.1-8B [across all ten questions](results/report_pair_flips.csv) and 48.5% [on question 5](results/report_pair_flips_by_question.csv).
 
 **Reversing both orders.** Comparing `OO` with `RR` keeps the two orders aligned. This descriptive comparison shows how often decisions change under joint reversal. It cannot isolate the effect of a mismatch. [AEOLLM-2](results/matched_order_pairs.csv) measures strict ranking flips. [RuVerBench and HelpSteer2](results/matched_order_scores.csv) measure the fraction of binary judgments that change and the mean absolute score change, respectively.
 

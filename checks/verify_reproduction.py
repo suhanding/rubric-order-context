@@ -24,7 +24,7 @@ def verify_manifest():
 
 def compare(directory):
     for folder, extensions in (("results", {".csv"}), ("tables", {".tex", ".md"}),
-                               ("figures", {".pdf"})):
+                               ("figures", {".pdf", ".svg"})):
         expected = {p.name for p in (ROOT / folder).iterdir() if p.suffix in extensions}
         actual = {p.name for p in (directory / folder).iterdir()}
         assert expected == actual, (folder, expected ^ actual)
