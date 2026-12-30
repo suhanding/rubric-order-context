@@ -15,9 +15,22 @@ The command verifies the manifest, recomputes the results, checks the manuscript
 | --- | --- | --- |
 | Tables 1–2, datasets and conditions | [Dataset source](results/datasets_source.csv), [condition source](results/design_source.csv), [prompt construction](prompts/build.py) | `bash analysis/reproduce.sh` |
 | RQ1 and Figure 1 | [Figure source](results/figure1_source.csv), [report-pair flips](results/report_pair_flips.csv), [ranking stability](results/report_ranking_stability.csv), [signed position effects](results/ruverbench_position_effects.csv) | `bash analysis/reproduce.sh` |
+| RQ1, individual questions and reversal of both orders | [Flips by question](results/report_pair_flips_by_question.csv), [AEOLLM-2 pair outcomes](results/matched_order_pairs.csv), [RuVerBench and HelpSteer2 score changes](results/matched_order_scores.csv) | `bash analysis/reproduce.sh` |
 | RQ2 and Figure 2 | [Figure source](results/figure2_source.csv), [paired gaps](results/paired_gaps.csv), [F_S/F_R ratios](results/reversal_ratios.csv) | `bash analysis/reproduce.sh` |
 | RQ3 and Table 3 | [90 displayed cells and intervals](results/agreement_display.csv), [order agreement](results/order_agreement.csv), [surrounding agreement, including F_S](results/surrounding_agreement.csv), [RuVerBench label-conditional rates](results/ruverbench_label_rates.csv) | `bash analysis/reproduce.sh` |
 | Numerical claims in the main text | [Claim-to-row index](results/claims.md) | `bash analysis/reproduce.sh` |
+
+## Reading the order comparisons
+
+The first letter in `OO`, `RO`, `OR` and `RR` gives the order of the criteria. The second gives the requested score order. O denotes the original order and R the reverse.
+
+**Reversing one order.** The [question-level results](results/report_pair_flips_by_question.csv) give strict flip counts and rates for each of six models on each of ten AEOLLM-2 questions. For each question, both reversal rates exceed the repeat rate for every model. Each rate pools four comparisons of the same 120 report pairs. The [counting rules](data/README.md#aeollm-2-report-pairs) list those comparisons.
+
+**Reversing both orders.** Comparing `OO` with `RR` keeps the two orders aligned. This descriptive comparison shows how often decisions change under joint reversal. It cannot isolate the effect of a mismatch. [AEOLLM-2](results/matched_order_pairs.csv) measures strict ranking flips. [RuVerBench and HelpSteer2](results/matched_order_scores.csv) measure the fraction of binary judgments that change and the mean absolute score change, respectively.
+
+For example, Llama-3.1-8B reverses its preference in 862 of 2,400 pair observations (35.9%). Counting all transitions, including those involving ties, 460 judgments become correct and 434 become incorrect. That net gain of 26 moves accuracy from 59.6% to 60.7%.
+
+Run `python -m unittest discover -s checks` from the repository root to test the counting rules, prompt formats and score alignment offline.
 
 ## Analysis details
 

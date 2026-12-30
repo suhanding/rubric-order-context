@@ -25,11 +25,10 @@ def span(values, expected, *, multiplier=1, digits=1):
 
 
 def signs(frame):
-    if "p_raw" in frame and frame.p_raw.notna().all():
-        significant = frame.p_raw.lt(.05)
-        effect = frame["effect"] if "effect" in frame else frame["estimate"]
-        return int((significant & effect.gt(0)).sum()), int((significant & effect.lt(0)).sum())
-    return int(frame.ci_low.gt(0).sum()), int(frame.ci_high.lt(0).sum())
+    assert frame.p_raw.between(0, 1).all()
+    significant = frame.p_raw.lt(.05)
+    effect = frame["effect"] if "effect" in frame else frame["estimate"]
+    return int((significant & effect.gt(0)).sum()), int((significant & effect.lt(0)).sum())
 
 
 def design():
@@ -70,7 +69,9 @@ def order():
     assert axes.assign(larger=axes.estimate.gt(0)).groupby("dataset").larger.sum().to_dict() == {
         "aeollm2": 6, "ruverbench": 0, "helpsteer2": 3}
     flips = read("report_pair_flips").query('metric == "strict_flips"')
-    assert signs(flips[flips.estimand.eq("minus_repeat")]) == (12, 0)
+    # Intervals for pooled differences are separate from the descriptive question counts.
+    excess = flips[flips.estimand.eq("minus_repeat")]
+    assert len(excess) == 12 and excess.ci_low.gt(0).all()
     rates = flips[flips.estimand.eq("rate")]
     for comparison, expected in (("repeat", (.2, 5.5)), ("criterion_order", (6.1, 37.8)),
                                  ("score_order", (7.4, 39.0))):
@@ -97,13 +98,61 @@ def order():
     accuracy = criterion[criterion.outcome.eq("accuracy")]
     assert signs(accuracy[accuracy.label.eq("0")]) == (0, 5)
     assert signs(accuracy[accuracy.label.eq("1")])[1] == 0
-    assert signs(position.query('axis == "score_order" and outcome == "covered" and label == "all"'))[0] == 0
+    later = position.query('axis == "score_order" and label == "all"')
+    assert signs(later[later.outcome.eq("covered")]) == (0, 2)
+    assert signs(later[later.outcome.eq("accuracy")]) == (1, 1)
+
+
+def question_flips():
+    frame = read("report_pair_flips_by_question")
+    inputs = pd.read_csv(ROOT / "data/aeollm2_stats/order_accuracy.csv")
+    keys = ["model", "question_id"]
+    assert len(frame) == 60 and not frame.duplicated(keys).any()
+    assert set(zip(frame.model, frame.question_id)) == set(zip(inputs.model, inputs.question_id))
+    assert frame.observations_per_rate.eq(480).all()
+    for axis in ("criterion_order", "score_order"):
+        assert frame[axis + "_flips"].gt(frame.repeat_flips).all()
+
+    rates = read("report_pair_flips").query('metric == "strict_flips" and estimand == "rate"')
+    pooled = rates.pivot(index="model", columns="comparison", values="effect")
+    assert pooled.shape == (6, 3)
+    for comparison in ("repeat", "criterion_order", "score_order"):
+        counts = frame[comparison + "_flips"]
+        np.testing.assert_allclose(frame[comparison + "_rate"], counts / 480, rtol=0, atol=5.1e-11)
+        totals = counts.groupby(frame.model).sum().reindex(pooled.index)
+        np.testing.assert_allclose(pooled[comparison], totals / 4800, rtol=0, atol=5.1e-11)
+
+
+def matched_order():
+    pairs = read("matched_order_pairs").set_index("model", verify_integrity=True)
+    models = set(read("report_pair_flips").model)
+    assert len(pairs) == 6 and set(pairs.index) == models and pairs.pair_observations.eq(2400).all()
+    for count, rate in (("strict_flips", "strict_flip_rate"), ("OO_correct", "OO_accuracy"),
+                        ("RR_correct", "RR_accuracy")):
+        np.testing.assert_allclose(pairs[rate], pairs[count] / 2400, rtol=0, atol=5.1e-11)
+    span(pairs.strict_flip_rate, (7.3, 35.9), multiplier=100)
+    llama = pairs.loc["llama-3.1-8b-instruct"]
+    assert [rounded(llama[c], 1, 100) for c in ("strict_flip_rate", "OO_accuracy", "RR_accuracy")] == [
+        35.9, 59.6, 60.7]
+
+    scores = read("matched_order_scores")
+    assert len(scores) == 12
+    for dataset, n in (("ruverbench", 1588), ("helpsteer2", 5190)):
+        rows = scores[scores.dataset.eq(dataset)]
+        assert set(rows.model) == models and rows.targets_per_run.eq(n).all() and rows.observations.eq(2 * n).all()
+        np.testing.assert_allclose(rows.mean_absolute_change, rows.absolute_change_sum / (2 * n),
+                                   rtol=0, atol=5.1e-11)
+    changes = scores.groupby("dataset").mean_absolute_change
+    span(changes.get_group("ruverbench"), (6.5, 20.3), multiplier=100)
+    span(changes.get_group("helpsteer2"), (.21, .45), digits=2)
 
 
 def surrounding():
     figure = read("figure2_source")
     assert figure.groupby(["dataset", "measure"]).size().eq(6).all()
     raw = figure.groupby(["dataset", "measure"]).estimate
+    levels = figure.pivot(index=["dataset", "model"], columns="measure", values="estimate")
+    assert len(levels) == 18 and levels.J_raw.gt(levels.F_S_raw).all()
     span(raw.get_group(("ruverbench", "F_S_raw")), (6.6, 13.8), multiplier=100)
     assert round(100 * raw.get_group(("ruverbench", "F_O_matched_repeat")).max(), 1) == .6
     for ds, t_range, j_range, multiplier, digits in (
@@ -117,7 +166,8 @@ def surrounding():
     for ds, expected in (("aeollm2", (56, 62)), ("ruverbench", (59, 78)), ("helpsteer2", (25, 53))):
         span(ratios.get_group(ds), expected, multiplier=100, digits=0)
     distances = read("score_distances").query('anchor == "matched_runs"')
-    assert signs(distances[distances.measure.str.endswith("_excess")]) == (54, 0)
+    excess = distances[distances.measure.str.endswith("_excess")]
+    assert len(excess) == 54 and excess.ci_low.gt(0).all()
     gaps = read("paired_gaps").query('anchor == "matched_runs" and measure == "raw"')
     assert signs(gaps[gaps.comparison.eq("T_minus_F_S")]) == (18, 0)
     joint = gaps[gaps.comparison.eq("J_minus_T")]
@@ -140,6 +190,10 @@ def agreement():
     assert signs(reordering[reordering.dataset.eq("ruverbench")]) == (2, 0)
     assert signs(reordering[reordering.dataset.eq("helpsteer2")]) == (0, 1)
     ruver = frame[frame.dataset.eq("ruverbench")].set_index(["model", "comparison"])
+    gemma = ruver.loc["gemma-3-27b-it"]
+    levels = [gemma.loc["T_minus_F_O", "reference_quality"], gemma.loc["T_minus_F_O", "changed_quality"],
+              gemma.loc["T_minus_J", "reference_quality"]]
+    assert [rounded(value, 1, 100) for value in levels] == [44.9, 61.8, 65.7]
     span(ruver.xs("T_minus_F_O", level="comparison").effect, (3.9, 16.9), multiplier=100)
     assert round(ruver.loc[("gemma-3-27b-it", "J_minus_F_O"), "effect"] * 100, 1) == 20.9
     assert round(ruver.loc[("gemma-3-12b-it", "T_minus_J"), "effect"] * 100, 1) == 11.6
@@ -176,6 +230,6 @@ def bootstrap_pvalues():
 
 
 if __name__ == "__main__":
-    for check in (design, order, surrounding, agreement, bootstrap_pvalues):
+    for check in (design, order, question_flips, matched_order, surrounding, agreement, bootstrap_pvalues):
         check()
     print("Manuscript claim assertions passed")

@@ -12,7 +12,28 @@
 
 `model` identifies the scoring model. `cluster_id` is the question, answer or prompt being resampled. `record_id` identifies a scored report, answer or response. `target_id` identifies a criterion or attribute within the record. RuVerBench `source` identifies its public benchmark stratum. HelpSteer2 response and prompt IDs refer to the frozen validation split. Score scales are 0–10 for AEOLLM-2, binary for RuVerBench and 0–4 for HelpSteer2.
 
-`aeollm2_stats/` provides question-level pair summaries. `order_accuracy.csv` and `surrounding_accuracy.csv` provide `pair_correct` and `pair_total` for each run and question. `surrounding_order_accuracy.csv` gives the net number of correctly ordered pairs over the two runs of F_S versus its matched original. `order_pairs.csv` contains strict flips, newly tied pairs, resolved ties, pairs tied in both runs for the specified pair of conditions. The analysis derives Kendall τᵦ from those counts. Each question has 120 unordered report pairs. The release contains no report-pair or target-level human labels for AEOLLM-2.
+## AEOLLM-2 report pairs
+
+Each of ten questions has 16 reports, giving 120 unordered pairs per question and 1,200 distinct pairs overall. We aggregated weighted report scores into pair counts by model, question and run comparison. The analysis starts from these counts. The release contains no report-pair or target-level human labels for AEOLLM-2.
+
+In `aeollm2_stats/`, [order accuracy](aeollm2_stats/order_accuracy.csv) and [surrounding accuracy](aeollm2_stats/surrounding_accuracy.csv) provide `pair_correct` and `pair_total` by run and question. A prediction is correct if the model and human rankings agree on the direction, including a tie on both sides. [Surrounding order accuracy](aeollm2_stats/surrounding_order_accuracy.csv) gives the net change in correct pairs over the two runs of F_S versus its matched original.
+
+The [single-order and repeat counts](aeollm2_stats/order_pairs.csv) also support Kendall τᵦ. The [joint reversal counts](aeollm2_stats/matched_order_pairs.csv) cover the direct comparison of OO with RR. In both files, `strict_flips` counts opposite strict preferences. A tie in either ranking counts as a non-flip and stays in the denominator. Reading from `left` to `right`, `tie_created`, `tie_resolved` and `both_tied` count a new tie, a broken tie and a tie in both rankings.
+
+| Comparison | Rankings compared | Pair observations per question and model |
+| --- | --- | ---: |
+| Repeat | Run 1 vs. run 2 within each of OO, RO, OR and RR | 480 |
+| Criterion order | OO vs. RO and OR vs. RR, each within runs 1 and 2 | 480 |
+| Score order | OO vs. OR and RO vs. RR, each within runs 1 and 2 | 480 |
+| Both orders | OO vs. RR within run 1 and within run 2 | 240 |
+
+The [per-question rates](../results/report_pair_flips_by_question.csv) divide each of the first three flip counts by 480. The [joint reversal results](../results/matched_order_pairs.csv) pool the last row across ten questions for 2,400 observations per model. The comparisons reuse report pairs. The resampling unit for ranking analyses remains the question.
+
+For the OO to RR counts, we rounded each weighted dimension score to four decimal places and summed the dimension scores with normalized weights. We compared the signs of the resulting score differences within each question. The three outcomes `flipped_to_correct`, `flipped_to_wrong` and `flipped_human_tie` partition strict flips according to which ranking agrees with the human preference (RR, OO or neither because the human ranking ties). The broader `all_to_correct` and `all_to_wrong` counts include changes involving ties. Their difference must equal the RR correct count minus the OO correct count for each run and question.
+
+## Joint reversal on RuVerBench and HelpSteer2
+
+The [score analysis](../analysis/matched_order.py) pairs OO and RR within the same run for every eligible target in `order/`. It takes the absolute difference before averaging over targets and runs. In [the results](../results/matched_order_scores.csv), `mean_absolute_change` is a fraction of changed judgments on binary RuVerBench (1,588 × 2 observations per model) and a distance on the 0–4 scale on HelpSteer2 (5,190 × 2). RuVerBench excludes the 27 single-requirement answers here. The two order contrasts in Table 3 use all 1,615 targets for accuracy.
 
 ## Sources and terms
 

@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import bootstrap_results
 import make_figures
 import make_tables
+import matched_order
 import rq1_order
 import rq2_surrounding
 import rq3_agreement
@@ -18,7 +19,7 @@ args = parser.parse_args()
 results, figures, tables = (args.output / name for name in ("results", "figures", "tables"))
 for directory in (results, figures, tables):
     directory.mkdir(parents=True, exist_ok=True)
-for analysis in (rq1_order, rq2_surrounding, rq3_agreement):
+for analysis in (rq1_order, matched_order, rq2_surrounding, rq3_agreement):
     analysis.run(results)
 bootstrap_results.run(results)
 make_figures.run(results, figures)

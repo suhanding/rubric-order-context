@@ -1,0 +1,13 @@
+dataset,model,targets_per_run,observations,absolute_change_sum,mean_absolute_change
+ruverbench,gemma-3-12b-it,1588,3176,446,0.1404282116
+ruverbench,gemma-3-27b-it,1588,3176,501,0.1577455919
+ruverbench,llama-3.1-8b-instruct,1588,3176,644,0.2027707809
+ruverbench,llama-3.3-70b-instruct,1588,3176,529,0.1665617128
+ruverbench,qwen3.5-27b,1588,3176,208,0.0654911839
+ruverbench,qwen3.5-9b,1588,3176,355,0.1117758186
+helpsteer2,gemma-3-12b-it,5190,10380,2484,0.2393063584
+helpsteer2,gemma-3-27b-it,5190,10380,2283,0.2199421965
+helpsteer2,llama-3.1-8b-instruct,5190,10380,3545,0.3415221580
+helpsteer2,llama-3.3-70b-instruct,5190,10380,2189,0.2108863198
+helpsteer2,qwen3.5-27b,5190,10380,2608,0.2512524085
+helpsteer2,qwen3.5-9b,5190,10380,4670,0.4499036609

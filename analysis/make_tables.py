@@ -44,7 +44,7 @@ def agreement_table(source, destination) -> pd.DataFrame:
                                   p_raw=row.p_raw, display=text, bold=bold))
             out.append(label + " & " + " & ".join(cells) + r" \\")
     out += [r"\bottomrule", r"\end{tabular*}", r"\endgroup"]
-    (destination / "agreement.tex").write_text("\n".join(out) + "\n")
+    (destination / "agreement.tex").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
     display = pd.DataFrame(audit)
     display.to_csv(source / "agreement_display.csv", index=False)
     assert len(display) == 90
@@ -70,7 +70,7 @@ def design_tables(source, destination):
              "| --- | --- | ---: | ---: | --- |"]
     table.extend(f"| {r.dataset} | {r.scale} | {r.targets:,} | {r.fixed_target:,} | {r.human_agreement} |"
                  for r in datasets.itertuples())
-    (destination / "datasets.md").write_text("\n".join(table) + "\n", encoding="utf-8")
+    (destination / "datasets.md").write_text("\n".join(table) + "\n", encoding="utf-8", newline="\n")
 
     design = []
     for condition in (*CONDITIONS, "J", "F_O", "F_S", "F_R", "T"):
@@ -81,4 +81,4 @@ def design_tables(source, destination):
     frame.to_csv(source / "design_source.csv", index=False)
     table = ["| Condition | Criteria shown | Scores requested |", "| --- | --- | --- |"]
     table.extend(f"| {r.condition} | {r.criteria_shown} | {r.scores_requested} |" for r in frame.itertuples())
-    (destination / "design.md").write_text("\n".join(table) + "\n", encoding="utf-8")
+    (destination / "design.md").write_text("\n".join(table) + "\n", encoding="utf-8", newline="\n")

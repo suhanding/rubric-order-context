@@ -4,7 +4,7 @@ from itertools import product
 import numpy as np
 import pandas as pd
 
-from common import DATA, DATASETS, N, SEED, cluster_means, indices, load, save, stats
+from common import DATA, DATASETS, MODELS, N, SEED, cluster_means, indices, load, save, stats
 
 CONDITIONS = ("OO", "RO", "OR", "RR")
 PAIRS = {
@@ -13,6 +13,8 @@ PAIRS = {
     "score_order": [(f"{a}_{r}", f"{b}_{r}") for r in (1, 2) for a, b in (("OO", "OR"), ("RO", "RR"))],
 }
 ORDER_SEED = {"aeollm2": 20260928, "ruverbench": 20261026, "helpsteer2": 20261026}
+QUESTIONS = (1, 2, 3, 4, 5, 6, 7, 16, 17, 18)
+PAIR_METRICS = ["strict_flips", "tie_created", "tie_resolved", "both_tied"]
 
 
 def order_measures(frame):
@@ -48,17 +50,49 @@ def holm(pvalues):
     return adjusted
 
 
+def validate_pair_counts(frame, keys, expected, extra=()):
+    """Check coverage and disjoint flip/tie counts for one set of comparisons."""
+    counts = ["pairs", *PAIR_METRICS, *extra]
+    if not set(keys + counts).issubset(frame.columns):
+        raise ValueError("Missing AEOLLM-2 report-pair columns")
+    if len(frame) != len(expected) or set(frame[keys].itertuples(index=False, name=None)) != expected:
+        raise ValueError("Expected each AEOLLM-2 model, question and comparison edge exactly once")
+    if frame[counts].isna().any().any() or not all(pd.api.types.is_integer_dtype(frame[c]) for c in counts):
+        raise ValueError("AEOLLM-2 report-pair counts must be integers")
+    if not frame.pairs.eq(120).all():
+        raise ValueError("Expected 120 AEOLLM-2 report pairs per edge")
+    if not frame[counts].isin(range(121)).all().all() or frame[PAIR_METRICS].sum(axis=1).gt(frame.pairs).any():
+        raise ValueError("Invalid AEOLLM-2 event counts")
+
+
+def question_pair_counts(frame):
+    """Validate each comparison edge before pooling four edges per question."""
+    groups = ["model", "question_id", "comparison"]
+    expected = {(model, question, comparison, left, right)
+                for model, question in product(MODELS, QUESTIONS)
+                for comparison, edges in PAIRS.items() for left, right in edges}
+    validate_pair_counts(frame, groups + ["left", "right"], expected)
+    return frame.groupby(groups, as_index=False)[["pairs", *PAIR_METRICS]].sum()
+
+
 def report_pairs(output):
     frame = pd.read_csv(DATA / "aeollm2_stats/order_pairs.csv")
+    totals = question_pair_counts(frame)
+    wide = totals.pivot(index=["model", "question_id"], columns="comparison", values=["pairs", "strict_flips"])
+    questions = pd.DataFrame({"observations_per_rate": wide["pairs"]["repeat"]})
+    for comparison in PAIRS:
+        flips = wide["strict_flips"][comparison]
+        questions[f"{comparison}_flips"] = flips
+        questions[f"{comparison}_rate"] = flips / wide["pairs"][comparison]
+    save(output, "report_pair_flips_by_question", questions.reset_index())
+
     rows = []
-    for model, data in frame.groupby("model"):
-        ix = indices(10, np.random.default_rng(SEED))
-        for metric in ("strict_flips", "tie_created", "tie_resolved", "both_tied"):
+    for model, data in totals.groupby("model"):
+        ix = indices(len(QUESTIONS), np.random.default_rng(SEED))
+        for metric in PAIR_METRICS:
             values = {}
             for comparison, group in data.groupby("comparison"):
-                counts = group.groupby("question_id")[[metric, "pairs"]].sum()
-                assert len(counts) == 10 and counts.pairs.eq(480).all()
-                a, b = counts.to_numpy().T
+                a, b = group[[metric, "pairs"]].to_numpy().T
                 values[comparison] = np.r_[a.sum()/b.sum(), a[ix].sum(axis=1)/b[ix].sum(axis=1)]
             for comparison, value in values.items():
                 info = dict(model=model, comparison=comparison, metric=metric)
