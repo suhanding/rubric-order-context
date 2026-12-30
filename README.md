@@ -30,7 +30,9 @@ The command verifies the manifest, recomputes the results, checks the manuscript
 
 ## Inference settings
 
-The documented serving runs used vLLM 0.25.1, a 32,768-token context, temperature zero and schema-constrained score-only responses. Qwen models disabled thinking. AEOLLM-2 instructions were in Chinese and the other instructions were in English. The RQ1 generation caps were 256 tokens for AEOLLM-2 and HelpSteer2 and 1,024 for RuVerBench. Single-score caps were 256 for AEOLLM-2 and 128 for both other datasets. Prompts passed tokenizer-native full-payload checks. [Prompt templates and synthetic example](prompts/README.md).
+The documented serving runs used vLLM 0.25.1, a 32,768-token context, temperature zero and schema-constrained score-only responses. Qwen models disabled thinking. AEOLLM-2 instructions were in Chinese and the other instructions were in English. The RQ1 generation caps were 256 tokens for AEOLLM-2 and HelpSteer2 and 1,024 for RuVerBench. Single-score caps were 256 for AEOLLM-2 and 128 for both other datasets. Prompts passed tokenizer-native full-payload checks.
+
+**Prompt and output formats.** For RQ1, all three datasets use JSON objects keyed by stable criterion IDs. We verify the requested key order and align scores by ID. For RQ2 and RQ3, joint scoring (`J`) uses the original criterion and score orders. On AEOLLM-2, all six models used a dimension-specific score array in display order for `J`. On RuVerBench and HelpSteer2, `J` uses the same protocol as `(O,O)`. See the [templates, schemas, synthetic examples and validation tests](prompts/README.md).
 
 | Model | Model repository | Resolved checkpoint revision |
 | --- | --- | --- |
@@ -41,6 +43,6 @@ The documented serving runs used vLLM 0.25.1, a 32,768-token context, temperatur
 | Llama-3.1-8B | meta-llama/Llama-3.1-8B-Instruct | `0e9e39f249a16976918f6564b8830bc894c89659` |
 | Llama-3.3-70B | meta-llama/Llama-3.3-70B-Instruct | `6f6073b423013f6a7d4d9f39144961bfbfbc386b` |
 
-For Gemma-3-12B and Llama-3.1-8B, the table lists revisions from other runs because the checkpoint revisions of the cached AEOLLM-2 `J` runs were not recorded. Those `J` runs used schema-constrained score arrays keyed by dimension, while the RQ1 template uses stable criterion IDs as score keys.
+The listed revisions for Gemma-3-12B and Llama-3.1-8B come from other runs because their AEOLLM-2 `J` runs did not record checkpoint revisions.
 
 The [data documentation](data/README.md) describes the numerical schemas, sources and licenses.

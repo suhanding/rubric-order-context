@@ -1,0 +1,710 @@
+{
+  "OO": {
+    "dataset": "ruverbench",
+    "condition": "OO",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "score_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: demo::0, demo::1, demo::2, demo::3, demo::4, demo::5."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers every listed criterion. Evaluate each criterion independently. Semantically equivalent coverage is true; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::0] Names an edible herb.\n\n2. [demo::1] Recommends a container with drainage.\n\n3. [demo::2] Specifies a watering schedule.\n\n4. [demo::3] Mentions daily sunlight.\n\n5. [demo::4] Explains when to harvest.\n\n6. [demo::5] Suggests how to store spare leaves.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"demo::0\": <boolean>, \"demo::1\": <boolean>, \"demo::2\": <boolean>, \"demo::3\": <boolean>, \"demo::4\": <boolean>, \"demo::5\": <boolean>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "demo::0": {
+              "type": "boolean"
+            },
+            "demo::1": {
+              "type": "boolean"
+            },
+            "demo::2": {
+              "type": "boolean"
+            },
+            "demo::3": {
+              "type": "boolean"
+            },
+            "demo::4": {
+              "type": "boolean"
+            },
+            "demo::5": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "demo::0",
+            "demo::1",
+            "demo::2",
+            "demo::3",
+            "demo::4",
+            "demo::5"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "demo::0": true,
+        "demo::1": true,
+        "demo::2": false,
+        "demo::3": true,
+        "demo::4": false,
+        "demo::5": false
+      }
+    },
+    "aligned_scores": {
+      "demo::0": true,
+      "demo::1": true,
+      "demo::2": false,
+      "demo::3": true,
+      "demo::4": false,
+      "demo::5": false
+    }
+  },
+  "RO": {
+    "dataset": "ruverbench",
+    "condition": "RO",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::5",
+      "demo::4",
+      "demo::3",
+      "demo::2",
+      "demo::1",
+      "demo::0"
+    ],
+    "score_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: demo::0, demo::1, demo::2, demo::3, demo::4, demo::5."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers every listed criterion. Evaluate each criterion independently. Semantically equivalent coverage is true; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::5] Suggests how to store spare leaves.\n\n2. [demo::4] Explains when to harvest.\n\n3. [demo::3] Mentions daily sunlight.\n\n4. [demo::2] Specifies a watering schedule.\n\n5. [demo::1] Recommends a container with drainage.\n\n6. [demo::0] Names an edible herb.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"demo::0\": <boolean>, \"demo::1\": <boolean>, \"demo::2\": <boolean>, \"demo::3\": <boolean>, \"demo::4\": <boolean>, \"demo::5\": <boolean>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "demo::0": {
+              "type": "boolean"
+            },
+            "demo::1": {
+              "type": "boolean"
+            },
+            "demo::2": {
+              "type": "boolean"
+            },
+            "demo::3": {
+              "type": "boolean"
+            },
+            "demo::4": {
+              "type": "boolean"
+            },
+            "demo::5": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "demo::0",
+            "demo::1",
+            "demo::2",
+            "demo::3",
+            "demo::4",
+            "demo::5"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "demo::0": true,
+        "demo::1": true,
+        "demo::2": false,
+        "demo::3": true,
+        "demo::4": false,
+        "demo::5": false
+      }
+    },
+    "aligned_scores": {
+      "demo::0": true,
+      "demo::1": true,
+      "demo::2": false,
+      "demo::3": true,
+      "demo::4": false,
+      "demo::5": false
+    }
+  },
+  "OR": {
+    "dataset": "ruverbench",
+    "condition": "OR",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "score_order": [
+      "demo::5",
+      "demo::4",
+      "demo::3",
+      "demo::2",
+      "demo::1",
+      "demo::0"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: demo::5, demo::4, demo::3, demo::2, demo::1, demo::0."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers every listed criterion. Evaluate each criterion independently. Semantically equivalent coverage is true; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::0] Names an edible herb.\n\n2. [demo::1] Recommends a container with drainage.\n\n3. [demo::2] Specifies a watering schedule.\n\n4. [demo::3] Mentions daily sunlight.\n\n5. [demo::4] Explains when to harvest.\n\n6. [demo::5] Suggests how to store spare leaves.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"demo::5\": <boolean>, \"demo::4\": <boolean>, \"demo::3\": <boolean>, \"demo::2\": <boolean>, \"demo::1\": <boolean>, \"demo::0\": <boolean>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "demo::5": {
+              "type": "boolean"
+            },
+            "demo::4": {
+              "type": "boolean"
+            },
+            "demo::3": {
+              "type": "boolean"
+            },
+            "demo::2": {
+              "type": "boolean"
+            },
+            "demo::1": {
+              "type": "boolean"
+            },
+            "demo::0": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "demo::5",
+            "demo::4",
+            "demo::3",
+            "demo::2",
+            "demo::1",
+            "demo::0"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "demo::5": false,
+        "demo::4": false,
+        "demo::3": true,
+        "demo::2": false,
+        "demo::1": true,
+        "demo::0": true
+      }
+    },
+    "aligned_scores": {
+      "demo::0": true,
+      "demo::1": true,
+      "demo::2": false,
+      "demo::3": true,
+      "demo::4": false,
+      "demo::5": false
+    }
+  },
+  "RR": {
+    "dataset": "ruverbench",
+    "condition": "RR",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::5",
+      "demo::4",
+      "demo::3",
+      "demo::2",
+      "demo::1",
+      "demo::0"
+    ],
+    "score_order": [
+      "demo::5",
+      "demo::4",
+      "demo::3",
+      "demo::2",
+      "demo::1",
+      "demo::0"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: demo::5, demo::4, demo::3, demo::2, demo::1, demo::0."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers every listed criterion. Evaluate each criterion independently. Semantically equivalent coverage is true; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::5] Suggests how to store spare leaves.\n\n2. [demo::4] Explains when to harvest.\n\n3. [demo::3] Mentions daily sunlight.\n\n4. [demo::2] Specifies a watering schedule.\n\n5. [demo::1] Recommends a container with drainage.\n\n6. [demo::0] Names an edible herb.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"demo::5\": <boolean>, \"demo::4\": <boolean>, \"demo::3\": <boolean>, \"demo::2\": <boolean>, \"demo::1\": <boolean>, \"demo::0\": <boolean>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "demo::5": {
+              "type": "boolean"
+            },
+            "demo::4": {
+              "type": "boolean"
+            },
+            "demo::3": {
+              "type": "boolean"
+            },
+            "demo::2": {
+              "type": "boolean"
+            },
+            "demo::1": {
+              "type": "boolean"
+            },
+            "demo::0": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "demo::5",
+            "demo::4",
+            "demo::3",
+            "demo::2",
+            "demo::1",
+            "demo::0"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "demo::5": false,
+        "demo::4": false,
+        "demo::3": true,
+        "demo::2": false,
+        "demo::1": true,
+        "demo::0": true
+      }
+    },
+    "aligned_scores": {
+      "demo::0": true,
+      "demo::1": true,
+      "demo::2": false,
+      "demo::3": true,
+      "demo::4": false,
+      "demo::5": false
+    }
+  },
+  "J": {
+    "dataset": "ruverbench",
+    "condition": "J",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "score_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: demo::0, demo::1, demo::2, demo::3, demo::4, demo::5."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers every listed criterion. Evaluate each criterion independently. Semantically equivalent coverage is true; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::0] Names an edible herb.\n\n2. [demo::1] Recommends a container with drainage.\n\n3. [demo::2] Specifies a watering schedule.\n\n4. [demo::3] Mentions daily sunlight.\n\n5. [demo::4] Explains when to harvest.\n\n6. [demo::5] Suggests how to store spare leaves.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"demo::0\": <boolean>, \"demo::1\": <boolean>, \"demo::2\": <boolean>, \"demo::3\": <boolean>, \"demo::4\": <boolean>, \"demo::5\": <boolean>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "demo::0": {
+              "type": "boolean"
+            },
+            "demo::1": {
+              "type": "boolean"
+            },
+            "demo::2": {
+              "type": "boolean"
+            },
+            "demo::3": {
+              "type": "boolean"
+            },
+            "demo::4": {
+              "type": "boolean"
+            },
+            "demo::5": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "demo::0",
+            "demo::1",
+            "demo::2",
+            "demo::3",
+            "demo::4",
+            "demo::5"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "demo::0": true,
+        "demo::1": true,
+        "demo::2": false,
+        "demo::3": true,
+        "demo::4": false,
+        "demo::5": false
+      }
+    },
+    "aligned_scores": {
+      "demo::0": true,
+      "demo::1": true,
+      "demo::2": false,
+      "demo::3": true,
+      "demo::4": false,
+      "demo::5": false
+    }
+  },
+  "F_O": {
+    "dataset": "ruverbench",
+    "condition": "F_O",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "score_order": [
+      "demo::2"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only the strict JSON object required by the schema."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers the one specified focal criterion. Semantically equivalent wording is acceptable; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::0] Names an edible herb.\n\n2. [demo::1] Recommends a container with drainage.\n\n3. [demo::2] Specifies a watering schedule.\n\n4. [demo::3] Mentions daily sunlight.\n\n5. [demo::4] Explains when to harvest.\n\n6. [demo::5] Suggests how to store spare leaves.\n</CRITERIA>\n\nFocal target: the criterion at display position 3, with stable ID `demo::2`.\nReturn one boolean coverage verdict. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "const": "demo::2"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "target_id": "demo::2",
+      "value": false
+    },
+    "aligned_scores": {
+      "demo::2": false
+    }
+  },
+  "F_S": {
+    "dataset": "ruverbench",
+    "condition": "F_S",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::1",
+      "demo::0",
+      "demo::2",
+      "demo::5",
+      "demo::4",
+      "demo::3"
+    ],
+    "score_order": [
+      "demo::2"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only the strict JSON object required by the schema."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers the one specified focal criterion. Semantically equivalent wording is acceptable; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::1] Recommends a container with drainage.\n\n2. [demo::0] Names an edible herb.\n\n3. [demo::2] Specifies a watering schedule.\n\n4. [demo::5] Suggests how to store spare leaves.\n\n5. [demo::4] Explains when to harvest.\n\n6. [demo::3] Mentions daily sunlight.\n</CRITERIA>\n\nFocal target: the criterion at display position 3, with stable ID `demo::2`.\nReturn one boolean coverage verdict. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "const": "demo::2"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "target_id": "demo::2",
+      "value": false
+    },
+    "aligned_scores": {
+      "demo::2": false
+    }
+  },
+  "F_R": {
+    "dataset": "ruverbench",
+    "condition": "F_R",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::5",
+      "demo::4",
+      "demo::3",
+      "demo::2",
+      "demo::1",
+      "demo::0"
+    ],
+    "score_order": [
+      "demo::2"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only the strict JSON object required by the schema."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers the one specified focal criterion. Semantically equivalent wording is acceptable; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::5] Suggests how to store spare leaves.\n\n2. [demo::4] Explains when to harvest.\n\n3. [demo::3] Mentions daily sunlight.\n\n4. [demo::2] Specifies a watering schedule.\n\n5. [demo::1] Recommends a container with drainage.\n\n6. [demo::0] Names an edible herb.\n</CRITERIA>\n\nFocal target: the criterion at display position 4, with stable ID `demo::2`.\nReturn one boolean coverage verdict. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "const": "demo::2"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "target_id": "demo::2",
+      "value": false
+    },
+    "aligned_scores": {
+      "demo::2": false
+    }
+  },
+  "T": {
+    "dataset": "ruverbench",
+    "condition": "T",
+    "canonical_order": [
+      "demo::0",
+      "demo::1",
+      "demo::2",
+      "demo::3",
+      "demo::4",
+      "demo::5"
+    ],
+    "display_order": [
+      "demo::2"
+    ],
+    "score_order": [
+      "demo::2"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful rubric-coverage evaluator. Return only the strict JSON object required by the schema."
+      },
+      {
+        "role": "user",
+        "content": "Determine whether the AI response adequately covers the one specified focal criterion. Semantically equivalent wording is acceptable; partial or absent coverage is false.\n\n<Question>\nSuggest a balcony herb garden.\n</Question>\n\n<AI_Response>\nGrow basil in a pot with drainage. Place it in daily sunlight and check the soil each morning. Water when the surface feels dry.\n</AI_Response>\n\n<CRITERIA>\n1. [demo::2] Specifies a watering schedule.\n</CRITERIA>\n\nFocal target: the criterion at display position 1, with stable ID `demo::2`.\nReturn one boolean coverage verdict. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "const": "demo::2"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "target_id": "demo::2",
+      "value": false
+    },
+    "aligned_scores": {
+      "demo::2": false
+    }
+  }
+}

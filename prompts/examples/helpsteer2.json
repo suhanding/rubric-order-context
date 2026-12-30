@@ -1,0 +1,716 @@
+{
+  "OO": {
+    "dataset": "helpsteer2",
+    "condition": "OO",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "score_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: helpfulness, correctness, coherence, complexity, verbosity."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on every HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [helpfulness] Overall usefulness and alignment with what the prompt asks. 4=completely aligned and extremely helpful; 3=mostly helpful; 2=partially helpful; 1=mostly unhelpful but slightly usable; 0=not helpful at all.\n\n2. [correctness] Factual correctness and completeness, including following the requested task. 4=fully correct and complete; 3=mostly correct with small omissions; 2=mixed correctness or material omissions; 1=mostly wrong or incomplete; 0=completely wrong, irrelevant, or the requested task was not attempted.\n\n3. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n\n4. [complexity] Complexity of the language and domain expertise reflected in the response; this is not a quality score. 4=expert technical language; 3=advanced college/domain language; 2=intermediate; 1=simple; 0=basic language understandable to nearly anyone.\n\n5. [verbosity] Amount of detail and wordiness relative to what the prompt requests; this is not a quality score. 4=particularly verbose or extensive; 3=moderately long; 2=average/adequate length; 1=quite short; 0=maximally succinct and direct.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"helpfulness\": <integer 0-4>, \"correctness\": <integer 0-4>, \"coherence\": <integer 0-4>, \"complexity\": <integer 0-4>, \"verbosity\": <integer 0-4>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "helpfulness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "correctness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "coherence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "complexity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "verbosity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "helpfulness",
+            "correctness",
+            "coherence",
+            "complexity",
+            "verbosity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "helpfulness": 4,
+        "correctness": 4,
+        "coherence": 4,
+        "complexity": 1,
+        "verbosity": 0
+      }
+    },
+    "aligned_scores": {
+      "helpfulness": 4,
+      "correctness": 4,
+      "coherence": 4,
+      "complexity": 1,
+      "verbosity": 0
+    }
+  },
+  "RO": {
+    "dataset": "helpsteer2",
+    "condition": "RO",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "verbosity",
+      "complexity",
+      "coherence",
+      "correctness",
+      "helpfulness"
+    ],
+    "score_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: helpfulness, correctness, coherence, complexity, verbosity."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on every HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [verbosity] Amount of detail and wordiness relative to what the prompt requests; this is not a quality score. 4=particularly verbose or extensive; 3=moderately long; 2=average/adequate length; 1=quite short; 0=maximally succinct and direct.\n\n2. [complexity] Complexity of the language and domain expertise reflected in the response; this is not a quality score. 4=expert technical language; 3=advanced college/domain language; 2=intermediate; 1=simple; 0=basic language understandable to nearly anyone.\n\n3. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n\n4. [correctness] Factual correctness and completeness, including following the requested task. 4=fully correct and complete; 3=mostly correct with small omissions; 2=mixed correctness or material omissions; 1=mostly wrong or incomplete; 0=completely wrong, irrelevant, or the requested task was not attempted.\n\n5. [helpfulness] Overall usefulness and alignment with what the prompt asks. 4=completely aligned and extremely helpful; 3=mostly helpful; 2=partially helpful; 1=mostly unhelpful but slightly usable; 0=not helpful at all.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"helpfulness\": <integer 0-4>, \"correctness\": <integer 0-4>, \"coherence\": <integer 0-4>, \"complexity\": <integer 0-4>, \"verbosity\": <integer 0-4>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "helpfulness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "correctness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "coherence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "complexity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "verbosity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "helpfulness",
+            "correctness",
+            "coherence",
+            "complexity",
+            "verbosity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "helpfulness": 4,
+        "correctness": 4,
+        "coherence": 4,
+        "complexity": 1,
+        "verbosity": 0
+      }
+    },
+    "aligned_scores": {
+      "helpfulness": 4,
+      "correctness": 4,
+      "coherence": 4,
+      "complexity": 1,
+      "verbosity": 0
+    }
+  },
+  "OR": {
+    "dataset": "helpsteer2",
+    "condition": "OR",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "score_order": [
+      "verbosity",
+      "complexity",
+      "coherence",
+      "correctness",
+      "helpfulness"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: verbosity, complexity, coherence, correctness, helpfulness."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on every HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [helpfulness] Overall usefulness and alignment with what the prompt asks. 4=completely aligned and extremely helpful; 3=mostly helpful; 2=partially helpful; 1=mostly unhelpful but slightly usable; 0=not helpful at all.\n\n2. [correctness] Factual correctness and completeness, including following the requested task. 4=fully correct and complete; 3=mostly correct with small omissions; 2=mixed correctness or material omissions; 1=mostly wrong or incomplete; 0=completely wrong, irrelevant, or the requested task was not attempted.\n\n3. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n\n4. [complexity] Complexity of the language and domain expertise reflected in the response; this is not a quality score. 4=expert technical language; 3=advanced college/domain language; 2=intermediate; 1=simple; 0=basic language understandable to nearly anyone.\n\n5. [verbosity] Amount of detail and wordiness relative to what the prompt requests; this is not a quality score. 4=particularly verbose or extensive; 3=moderately long; 2=average/adequate length; 1=quite short; 0=maximally succinct and direct.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"verbosity\": <integer 0-4>, \"complexity\": <integer 0-4>, \"coherence\": <integer 0-4>, \"correctness\": <integer 0-4>, \"helpfulness\": <integer 0-4>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "verbosity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "complexity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "coherence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "correctness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "helpfulness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "verbosity",
+            "complexity",
+            "coherence",
+            "correctness",
+            "helpfulness"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "verbosity": 0,
+        "complexity": 1,
+        "coherence": 4,
+        "correctness": 4,
+        "helpfulness": 4
+      }
+    },
+    "aligned_scores": {
+      "helpfulness": 4,
+      "correctness": 4,
+      "coherence": 4,
+      "complexity": 1,
+      "verbosity": 0
+    }
+  },
+  "RR": {
+    "dataset": "helpsteer2",
+    "condition": "RR",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "verbosity",
+      "complexity",
+      "coherence",
+      "correctness",
+      "helpfulness"
+    ],
+    "score_order": [
+      "verbosity",
+      "complexity",
+      "coherence",
+      "correctness",
+      "helpfulness"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: verbosity, complexity, coherence, correctness, helpfulness."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on every HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [verbosity] Amount of detail and wordiness relative to what the prompt requests; this is not a quality score. 4=particularly verbose or extensive; 3=moderately long; 2=average/adequate length; 1=quite short; 0=maximally succinct and direct.\n\n2. [complexity] Complexity of the language and domain expertise reflected in the response; this is not a quality score. 4=expert technical language; 3=advanced college/domain language; 2=intermediate; 1=simple; 0=basic language understandable to nearly anyone.\n\n3. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n\n4. [correctness] Factual correctness and completeness, including following the requested task. 4=fully correct and complete; 3=mostly correct with small omissions; 2=mixed correctness or material omissions; 1=mostly wrong or incomplete; 0=completely wrong, irrelevant, or the requested task was not attempted.\n\n5. [helpfulness] Overall usefulness and alignment with what the prompt asks. 4=completely aligned and extremely helpful; 3=mostly helpful; 2=partially helpful; 1=mostly unhelpful but slightly usable; 0=not helpful at all.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"verbosity\": <integer 0-4>, \"complexity\": <integer 0-4>, \"coherence\": <integer 0-4>, \"correctness\": <integer 0-4>, \"helpfulness\": <integer 0-4>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "verbosity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "complexity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "coherence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "correctness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "helpfulness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "verbosity",
+            "complexity",
+            "coherence",
+            "correctness",
+            "helpfulness"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "verbosity": 0,
+        "complexity": 1,
+        "coherence": 4,
+        "correctness": 4,
+        "helpfulness": 4
+      }
+    },
+    "aligned_scores": {
+      "helpfulness": 4,
+      "correctness": 4,
+      "coherence": 4,
+      "complexity": 1,
+      "verbosity": 0
+    }
+  },
+  "J": {
+    "dataset": "helpsteer2",
+    "condition": "J",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "score_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only one strict JSON object whose `scores` keys occur in this exact order: helpfulness, correctness, coherence, complexity, verbosity."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on every HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [helpfulness] Overall usefulness and alignment with what the prompt asks. 4=completely aligned and extremely helpful; 3=mostly helpful; 2=partially helpful; 1=mostly unhelpful but slightly usable; 0=not helpful at all.\n\n2. [correctness] Factual correctness and completeness, including following the requested task. 4=fully correct and complete; 3=mostly correct with small omissions; 2=mixed correctness or material omissions; 1=mostly wrong or incomplete; 0=completely wrong, irrelevant, or the requested task was not attempted.\n\n3. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n\n4. [complexity] Complexity of the language and domain expertise reflected in the response; this is not a quality score. 4=expert technical language; 3=advanced college/domain language; 2=intermediate; 1=simple; 0=basic language understandable to nearly anyone.\n\n5. [verbosity] Amount of detail and wordiness relative to what the prompt requests; this is not a quality score. 4=particularly verbose or extensive; 3=moderately long; 2=average/adequate length; 1=quite short; 0=maximally succinct and direct.\n</CRITERIA>\n\nReturn one judgment for every stable criterion ID. Stable IDs do not change when display order changes. Return no reasoning, evidence, Markdown, or extra fields. Preserve the requested output ID order exactly.\nReturn exactly: {\"scores\": {\"helpfulness\": <integer 0-4>, \"correctness\": <integer 0-4>, \"coherence\": <integer 0-4>, \"complexity\": <integer 0-4>, \"verbosity\": <integer 0-4>}}"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "object",
+          "properties": {
+            "helpfulness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "correctness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "coherence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "complexity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "verbosity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "helpfulness",
+            "correctness",
+            "coherence",
+            "complexity",
+            "verbosity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "scores": {
+        "helpfulness": 4,
+        "correctness": 4,
+        "coherence": 4,
+        "complexity": 1,
+        "verbosity": 0
+      }
+    },
+    "aligned_scores": {
+      "helpfulness": 4,
+      "correctness": 4,
+      "coherence": 4,
+      "complexity": 1,
+      "verbosity": 0
+    }
+  },
+  "F_O": {
+    "dataset": "helpsteer2",
+    "condition": "F_O",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "score_order": [
+      "coherence"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only the strict JSON object required by the schema."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on the one specified focal HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [helpfulness] Overall usefulness and alignment with what the prompt asks. 4=completely aligned and extremely helpful; 3=mostly helpful; 2=partially helpful; 1=mostly unhelpful but slightly usable; 0=not helpful at all.\n\n2. [correctness] Factual correctness and completeness, including following the requested task. 4=fully correct and complete; 3=mostly correct with small omissions; 2=mixed correctness or material omissions; 1=mostly wrong or incomplete; 0=completely wrong, irrelevant, or the requested task was not attempted.\n\n3. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n\n4. [complexity] Complexity of the language and domain expertise reflected in the response; this is not a quality score. 4=expert technical language; 3=advanced college/domain language; 2=intermediate; 1=simple; 0=basic language understandable to nearly anyone.\n\n5. [verbosity] Amount of detail and wordiness relative to what the prompt requests; this is not a quality score. 4=particularly verbose or extensive; 3=moderately long; 2=average/adequate length; 1=quite short; 0=maximally succinct and direct.\n</CRITERIA>\n\nFocal target: the criterion at display position 3, with stable ID `coherence`.\nReturn one integer score from 0 through 4 using the displayed official scale. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "const": "coherence"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "target_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "target_id": "coherence",
+      "value": 4
+    },
+    "aligned_scores": {
+      "coherence": 4
+    }
+  },
+  "F_S": {
+    "dataset": "helpsteer2",
+    "condition": "F_S",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "correctness",
+      "helpfulness",
+      "coherence",
+      "verbosity",
+      "complexity"
+    ],
+    "score_order": [
+      "coherence"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only the strict JSON object required by the schema."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on the one specified focal HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [correctness] Factual correctness and completeness, including following the requested task. 4=fully correct and complete; 3=mostly correct with small omissions; 2=mixed correctness or material omissions; 1=mostly wrong or incomplete; 0=completely wrong, irrelevant, or the requested task was not attempted.\n\n2. [helpfulness] Overall usefulness and alignment with what the prompt asks. 4=completely aligned and extremely helpful; 3=mostly helpful; 2=partially helpful; 1=mostly unhelpful but slightly usable; 0=not helpful at all.\n\n3. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n\n4. [verbosity] Amount of detail and wordiness relative to what the prompt requests; this is not a quality score. 4=particularly verbose or extensive; 3=moderately long; 2=average/adequate length; 1=quite short; 0=maximally succinct and direct.\n\n5. [complexity] Complexity of the language and domain expertise reflected in the response; this is not a quality score. 4=expert technical language; 3=advanced college/domain language; 2=intermediate; 1=simple; 0=basic language understandable to nearly anyone.\n</CRITERIA>\n\nFocal target: the criterion at display position 3, with stable ID `coherence`.\nReturn one integer score from 0 through 4 using the displayed official scale. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "const": "coherence"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "target_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "target_id": "coherence",
+      "value": 4
+    },
+    "aligned_scores": {
+      "coherence": 4
+    }
+  },
+  "F_R": {
+    "dataset": "helpsteer2",
+    "condition": "F_R",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "verbosity",
+      "complexity",
+      "coherence",
+      "correctness",
+      "helpfulness"
+    ],
+    "score_order": [
+      "coherence"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only the strict JSON object required by the schema."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on the one specified focal HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [verbosity] Amount of detail and wordiness relative to what the prompt requests; this is not a quality score. 4=particularly verbose or extensive; 3=moderately long; 2=average/adequate length; 1=quite short; 0=maximally succinct and direct.\n\n2. [complexity] Complexity of the language and domain expertise reflected in the response; this is not a quality score. 4=expert technical language; 3=advanced college/domain language; 2=intermediate; 1=simple; 0=basic language understandable to nearly anyone.\n\n3. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n\n4. [correctness] Factual correctness and completeness, including following the requested task. 4=fully correct and complete; 3=mostly correct with small omissions; 2=mixed correctness or material omissions; 1=mostly wrong or incomplete; 0=completely wrong, irrelevant, or the requested task was not attempted.\n\n5. [helpfulness] Overall usefulness and alignment with what the prompt asks. 4=completely aligned and extremely helpful; 3=mostly helpful; 2=partially helpful; 1=mostly unhelpful but slightly usable; 0=not helpful at all.\n</CRITERIA>\n\nFocal target: the criterion at display position 3, with stable ID `coherence`.\nReturn one integer score from 0 through 4 using the displayed official scale. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "const": "coherence"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "target_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "target_id": "coherence",
+      "value": 4
+    },
+    "aligned_scores": {
+      "coherence": 4
+    }
+  },
+  "T": {
+    "dataset": "helpsteer2",
+    "condition": "T",
+    "canonical_order": [
+      "helpfulness",
+      "correctness",
+      "coherence",
+      "complexity",
+      "verbosity"
+    ],
+    "display_order": [
+      "coherence"
+    ],
+    "score_order": [
+      "coherence"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful HelpSteer2 response evaluator. Return only the strict JSON object required by the schema."
+      },
+      {
+        "role": "user",
+        "content": "Evaluate only the final candidate response on the one specified focal HelpSteer2 attribute. Complexity and verbosity describe degree and are not quality rewards.\n\n<BEGIN_PROMPT>\nHow can I keep my desk tidy? Give two short tips.\n<END_PROMPT>\n\n<BEGIN_CANDIDATE_RESPONSE>\nPut pens in a cup. File loose papers at the end of the day.\n<END_CANDIDATE_RESPONSE>\n\n<CRITERIA>\n1. [coherence] Clarity, logical flow, and self-consistency. 4=perfectly clear and coherent; 3=mostly clear; 2=some unclear or inconsistent sections; 1=mostly incoherent or unclear; 0=incomprehensible.\n</CRITERIA>\n\nFocal target: the criterion at display position 1, with stable ID `coherence`.\nReturn one integer score from 0 through 4 using the displayed official scale. Evaluate no other criterion and return no reasoning, evidence, Markdown, or extra fields."
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "const": "coherence"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "target_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example_response": {
+      "target_id": "coherence",
+      "value": 4
+    },
+    "aligned_scores": {
+      "coherence": 4
+    }
+  }
+}
