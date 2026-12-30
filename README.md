@@ -1,6 +1,16 @@
-# Beyond Criterion Position
+# Beyond Criterion Position: Order and Context Effects in Rubric-Based LLM Evaluation
 
-CPU reproduction artifact for *Beyond Criterion Position: Order and Context Effects in Rubric-Based LLM Evaluation*. The supplied numerical records are sufficient to rebuild the results without models or benchmark downloads.
+**Suhan Ding, Hanpei Fang, and Tetsuya Sakai** · Waseda University
+
+WSDM 2027 short paper · Hong Kong, China · [BibTeX](citation.bib) · [Citation metadata](CITATION.cff)
+
+We study how an LLM judge scores an answer when we change the order of the criteria, the order of the requested scores, or which criteria the judge sees and scores. Across six models and three datasets, reversing either order changes scores more than repeating the same prompt. On AEOLLM-2, reversing the requested score order flips up to 39% of report-pair preferences.
+
+This repository reproduces the analysis from saved numerical scores, annotation extracts and aggregate counts. After setup, it runs offline on a CPU. The [prompt examples](prompts/README.md) illustrate all nine conditions with synthetic inputs. Running the judges again would require the original benchmark inputs and model checkpoints.
+
+## Reproduce the results
+
+Use Python 3.12 and Bash from the repository root. On Linux or macOS, run the following commands.
 
 ```bash
 python3.12 -m venv .venv
@@ -9,19 +19,33 @@ python -m pip install -r requirements.txt
 bash analysis/reproduce.sh
 ```
 
-The command verifies the manifest, recomputes the results, checks the manuscript's numerical assertions, and compares the generated outputs against the release. Pass an empty output directory as the first argument to retain the generated files.
+On Windows, use Git Bash with `python` pointing to Python 3.12.
 
-| Manuscript item | Source files | Reproduction |
+```bash
+python -m venv .venv
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt
+bash analysis/reproduce.sh
+```
+
+The script verifies [file checksums](manifest.json), rebuilds the results, checks the paper's numerical claims and compares the outputs with the committed files. A successful run ends with `All regenerated CSVs, figures, and tables match the release`. To keep the 28 CSVs, six tables and two figures, run `bash analysis/reproduce.sh rebuilt` with a new or empty directory. To run the offline unit tests, use `python -m unittest discover -s checks`.
+
+## Find a result
+
+| Question | Paper and outputs | Numerical records |
 | --- | --- | --- |
-| Tables 1–2, datasets and conditions | [Dataset source](results/datasets_source.csv), [condition source](results/design_source.csv), [prompt construction](prompts/build.py) | `bash analysis/reproduce.sh` |
-| RQ1 and Figure 1 | [Figure source](results/figure1_source.csv), [report-pair flips](results/report_pair_flips.csv), [ranking stability](results/report_ranking_stability.csv), [signed position effects](results/ruverbench_position_effects.csv) | `bash analysis/reproduce.sh` |
-| RQ1, individual questions and reversal of both orders | [Flips by question](results/report_pair_flips_by_question.csv), [AEOLLM-2 pair outcomes](results/matched_order_pairs.csv), [RuVerBench and HelpSteer2 score changes](results/matched_order_scores.csv) | `bash analysis/reproduce.sh` |
-| RQ2 and Figure 2 | [Figure source](results/figure2_source.csv), [paired gaps](results/paired_gaps.csv), [F_S/F_R ratios](results/reversal_ratios.csv) | `bash analysis/reproduce.sh` |
-| RQ3 and Table 3 | [90 displayed cells and intervals](results/agreement_display.csv), [order agreement](results/order_agreement.csv), [surrounding agreement, including F_S](results/surrounding_agreement.csv), [RuVerBench label-conditional rates](results/ruverbench_label_rates.csv) | `bash analysis/reproduce.sh` |
-| Supplementary comparisons | [Readable tables](tables/agreement_levels.md), [agreement by run](results/agreement_levels.csv), [order alignment](results/order_alignment.csv), [mean scores](results/order_score_levels.csv) | `bash analysis/reproduce.sh` |
-| Multiple comparisons | [Holm and BH by model](tables/multiple_testing.md), [individual p-values and decisions](results/multiple_testing.csv) | `bash analysis/reproduce.sh` |
-| Request diagnostics | [Coverage and retries](tables/request_diagnostics.md), [model summaries](results/request_diagnostics.csv), [archived counts](data/request_diagnostics.csv) | `bash analysis/reproduce.sh` |
-| Numerical claims in the main text | [Claim-to-row index](results/claims.md) | `bash analysis/reproduce.sh` |
+| What did each judge see and score? | [Table 1. Datasets](tables/datasets.md) · [Table 2. Conditions](tables/design.md) · [Prompts](prompts/README.md) | [Datasets](results/datasets_source.csv) · [Conditions](results/design_source.csv) |
+| RQ1. How does order affect scores and rankings? | [Figure 1](figures/order_repeat.pdf) · [Flips by question](results/report_pair_flips_by_question.csv) | [Figure data](results/figure1_source.csv) · [Pair flips](results/report_pair_flips.csv) · [Ranking stability](results/report_ranking_stability.csv) · [Position effects](results/ruverbench_position_effects.csv) |
+| RQ2. What changes when surrounding criteria change? | [Figure 2](figures/surrounding.pdf) · [Reversal ratios](results/reversal_ratios.csv) | [Figure data](results/figure2_source.csv) · [Paired gaps](results/paired_gaps.csv) |
+| RQ3. How do scores agree with human judgments? | [Table 3](tables/agreement.tex) · [90 estimates and intervals](results/agreement_display.csv) | [Order](results/order_agreement.csv) · [Scoring scope and surrounding criteria](results/surrounding_agreement.csv) · [Label-specific rates](results/ruverbench_label_rates.csv) |
+
+The [claim index](results/claims.md) gives the row filters for the paper's numerical statements. See the [data guide](data/README.md) for populations, score scales, resampling units and [terms of reuse](data/README.md#sources-and-terms).
+
+### Supplementary analyses
+
+- [Order alignment and absolute agreement](tables/agreement_levels.md) compare all four order settings and give [per-run agreement](results/agreement_levels.csv), [alignment contrasts](results/order_alignment.csv) and [mean scores](results/order_score_levels.csv).
+- [Multiple comparisons](tables/multiple_testing.md) show which results pass Holm or Benjamini–Hochberg adjustment. The [198 individual tests](results/multiple_testing.csv) include the original and adjusted p-values.
+- [Request diagnostics](tables/request_diagnostics.md) summarize [archived counts](data/request_diagnostics.csv) by [model and scoring protocol](results/request_diagnostics.csv), including coverage gaps.
 
 ## Reading the order comparisons
 
@@ -36,8 +60,6 @@ For example, Llama-3.1-8B reverses its preference in 862 of 2,400 pair observati
 **Matched and mismatched orders.** The [supplementary tables](tables/agreement_levels.md) compare mean human agreement under OO and RR with the mean under RO and OR. On RuVerBench, the matched mean is higher for all six models by 1.25–6.11 percentage points. Excluding single-requirement answers gives a range of 1.28–6.22 points. On AEOLLM-2, three models have higher agreement under matched orders and three have lower agreement. On HelpSteer2, four have higher agreement and two have lower agreement. These descriptive differences summarize the four tested configurations. They do not establish a general penalty for mismatched orders.
 
 For [absolute agreement](results/agreement_levels.csv), choose the F_O control from the same design as the condition of interest. [The data notes](data/README.md#agreement-levels) explain the controls and the reconstructed Llama-3.3-70B F_R value. [The numerical note](data/README.md#ties-in-weighted-report-totals) documents how arithmetic near a tie can affect the AEOLLM-2 counts.
-
-Run `python -m unittest discover -s checks` from the repository root to test the counting rules, agreement measures, multiple comparisons, request coverage, prompt formats and score alignment offline.
 
 ## Analysis details
 
@@ -68,4 +90,18 @@ The documented serving runs used vLLM 0.25.1, a 32,768-token context, temperatur
 
 The listed revisions for Gemma-3-12B and Llama-3.1-8B come from other runs because their AEOLLM-2 `J` runs did not record checkpoint revisions.
 
-The [data documentation](data/README.md) describes the numerical schemas, sources and licenses.
+## Citation
+
+Please cite the paper when using the analysis or results. For a reproducible reference to the software, also record the commit used (`git rev-parse HEAD` in a Git checkout).
+
+Suhan Ding, Hanpei Fang, and Tetsuya Sakai. 2027. **Beyond Criterion Position: Order and Context Effects in Rubric-Based LLM Evaluation**. In *Proceedings of the Twentieth ACM International Conference on Web Search and Data Mining* (WSDM '27). Association for Computing Machinery, New York, NY, USA, 5 pages. DOI `10.1145/3862322.3877496`.
+
+[Download BibTeX](citation.bib) · [CITATION.cff](CITATION.cff) · [Dataset citations](data/README.md#sources-and-terms)
+
+## License and data use
+
+The [MIT license](LICENSE) covers the code and original documentation. The annotation extracts have separate terms. The [HelpSteer2 ratings](data/README.md#helpsteer2) use CC BY 4.0. The [RuVerBench coverage labels](data/README.md#ruverbench) use **CC BY-NC 4.0**, which restricts commercial use. For [AEOLLM-2](data/README.md#aeollm-2), we provide model scores and aggregate counts. The original benchmarks and model checkpoints remain subject to their respective terms.
+
+## Acknowledgments
+
+This work was supported by Waseda University’s Global Research Center (GRC) Support Program (Project No. GRC-kojin-2504) and JST SPRING (Grant Number JPMJSP2128).

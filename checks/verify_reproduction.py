@@ -11,7 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify_manifest():
+    if not __debug__:
+        raise RuntimeError("Run without -O or PYTHONOPTIMIZE so the checks remain active.")
     files = json.loads((ROOT / "manifest.json").read_text())
+    if not files:
+        raise ValueError("Empty file manifest")
     for name, digest in files.items():
         path = ROOT / name
         assert path.resolve().is_relative_to(ROOT) and path.is_file(), name
@@ -30,7 +34,9 @@ def compare(directory):
                 pd.testing.assert_frame_equal(pd.read_csv(a), pd.read_csv(b),
                                               atol=1e-10, rtol=0, obj=name)
             elif a.suffix == ".pdf":
-                left, right = (PdfReader(p).pages[0] for p in (a, b))
+                original, rebuilt = PdfReader(a), PdfReader(b)
+                assert len(original.pages) == len(rebuilt.pages) == 1, name
+                left, right = original.pages[0], rebuilt.pages[0]
                 assert left.mediabox == right.mediabox and left.extract_text() == right.extract_text(), name
                 assert left.get_contents().get_data() == right.get_contents().get_data(), name
             else:

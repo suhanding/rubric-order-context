@@ -354,6 +354,8 @@ def request_diagnostics():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run without -O or PYTHONOPTIMIZE so the checks remain active.")
     for check in (design, order, question_flips, matched_order, surrounding, agreement,
                   supplemental_agreement, bootstrap_pvalues, sensitivity, request_diagnostics):
         check()

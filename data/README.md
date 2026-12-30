@@ -101,8 +101,35 @@ E9-A3, E10-C0 and E12-A0 summarize client passes for each request. E13, E15 and 
 
 ## Sources and terms
 
-- **HelpSteer2.** NVIDIA, Wang et al. (2024), *HelpSteer2: Open-source dataset for training top-performing reward models*. The annotation extract selects the five numeric ratings from validation and adds stable response IDs. Distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Dataset card](https://huggingface.co/datasets/nvidia/HelpSteer2).
-- **RuVerBench.** THU-KEG, *RuVerBench: Rubric Verification Benchmark in Agentic Scenarios*. The extract selects original coverage annotations at revision `0af0256870d6322490c7ab15eb6370779b898a37` and represents `covered` as a 0/1 value joined by case and criterion ID. Distributed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The public source strata refer to DeepResearch-Bench-II, ResearcherBench and ResearchRubrics. The extract contains only RuVerBench-created numeric annotations and their alignment IDs. [Data license](https://github.com/THU-KEG/RuVerBench/blob/main/DATA_LICENSE.md), [upstream attribution](https://github.com/THU-KEG/RuVerBench/blob/main/THIRD_PARTY_NOTICES.md).
-- **AEOLLM-2.** Chen et al. (2026), *Automatic Evaluation of LLMs 2*. The dataset draws its questions from DeepResearch Bench. This artifact supplies the study's numerical predictions and question-level summaries. Rights in the underlying benchmark remain with its source. [Dataset description](https://arxiv.org/abs/2610.11598), [DeepResearch Bench](https://arxiv.org/abs/2506.11763).
+The [MIT license](../LICENSE) covers this repository's code and original documentation. The table below identifies the two extracts of human annotations. Keep the source attribution, license link and description of changes with each extract. The study's prediction files, aggregate counts and derived results are separate from those extracts. This repository grants no additional rights over upstream materials.
 
-Original benchmark text, report contents and raw model responses are outside the numerical release. The code license is in [LICENSE](../LICENSE).
+| Annotation file | Population and fields | Terms for the annotations |
+| --- | --- | --- |
+| [RuVerBench](ruverbench_labels.csv) | 1,615 rows with `cluster_id`, `target_id`, `label` | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · attribution and noncommercial use |
+| [HelpSteer2](helpsteer2_labels.csv.gz) | 5,190 rows with `record_id`, `target_id`, `label` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · attribution |
+
+The IDs allow alignment to the source datasets. The repository excludes benchmark questions, complete task-specific rubrics, reports, candidate responses, raw judge replies, service logs and model weights. The [prompt examples](../prompts/README.md) use synthetic cases. To run inference, obtain the original data and models under the terms of their respective providers.
+
+### AEOLLM-2
+
+The study uses the publicly labeled training subset of the NTCIR-19 Deep Research Evaluation task, with 16 reports for each of ten questions. See Chen et al. (2026), [Overview of the NTCIR-19 Automatic Evaluation of LLMs 2 (AEOLLM-2) Task](https://arxiv.org/abs/2610.11598), and Du et al. (2025), [DeepResearch Bench](https://arxiv.org/abs/2506.11763).
+
+The [order](order/aeollm2.csv.gz) and [surrounding](surrounding/aeollm2.csv.gz) files contain model scores and alignment fields. For ranking evaluation we supply [aggregate pair counts](#aeollm-2-report-pairs) and [run totals](aeollm2_stats/reordering_runs.csv). Human ratings, weights and individual report-pair preferences are omitted. The [THUIR dataset card](https://huggingface.co/datasets/THUIR/AEOLLM) lists MIT for its distribution. Consult the respective sources for separately hosted reports and upstream task materials.
+
+### RuVerBench
+
+THU-KEG, Yangda Peng et al. (2026), [Can LLM-as-a-Judge Reliably Verify Rubrics in Agentic Scenarios?](https://aclanthology.org/2026.emnlp-main.2192/). We used the DeepResearch split at [revision 0af0256](https://github.com/THU-KEG/RuVerBench/tree/0af0256870d6322490c7ab15eb6370779b898a37). We selected the RuVerBench coverage annotation for each requirement across 284 answers, encoded `covered` as 1 or 0 and retained identifiers to join scores to labels. No requirement or answer text is included.
+
+The [RuVerBench data license](https://github.com/THU-KEG/RuVerBench/blob/0af0256870d6322490c7ab15eb6370779b898a37/DATA_LICENSE.md) assigns CC BY-NC 4.0 to the project's own annotations. Its [third-party notices](https://github.com/THU-KEG/RuVerBench/blob/0af0256870d6322490c7ab15eb6370779b898a37/THIRD_PARTY_NOTICES.md) distinguish those annotations from the underlying benchmark content, which retains its original terms. Please cite RuVerBench and the relevant sources below.
+
+| ID prefix | Labels | Original source | Paper |
+| --- | ---: | --- | --- |
+| `DRB2` | 1,160 | [DeepResearch-Bench-II](https://github.com/imlrz/DeepResearch-Bench-II) | [Li et al., 2026](https://arxiv.org/abs/2601.08536) |
+| `RB` | 122 | [ResearcherBench](https://github.com/GAIR-NLP/ResearcherBench) | [Xu et al., 2025](https://arxiv.org/abs/2507.16280) |
+| `RR` | 333 | [ResearchRubrics](https://huggingface.co/datasets/ScaleAI/researchrubrics) | [Sharma et al., 2026](https://openreview.net/forum?id=ErnvfmSX0P) |
+
+### HelpSteer2
+
+NVIDIA, Zhilin Wang et al. (2024), [HelpSteer2: Open-source dataset for training top-performing reward models](https://arxiv.org/abs/2406.08673). We used the [validation split at revision b738328](https://huggingface.co/datasets/nvidia/HelpSteer2/tree/b738328cec12d3c34e63655296cef22a893113b3) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+We selected the five 0–4 ratings for each of 1,038 responses to 519 prompts, reshaped them to one row per attribute and added stable response IDs. The attributes are helpfulness, correctness, coherence, complexity and verbosity. The [scoring instructions](../prompts/inputs.py) describe the scale anchors used in this study. The extract omits the prompt and response text.

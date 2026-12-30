@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "Please cite the WSDM paper when using this software or its results. Cite the original datasets separately as described in data/README.md."
+type: software
+title: "Reproduction code for Beyond Criterion Position: Order and Context Effects in Rubric-Based LLM Evaluation"
+authors:
+  - family-names: Ding
+    given-names: Suhan
+    affiliation: Waseda University
+  - family-names: Fang
+    given-names: Hanpei
+    affiliation: Waseda University
+  - family-names: Sakai
+    given-names: Tetsuya
+    affiliation: Waseda University
+repository-code: "https://github.com/suhanding/rubric-order-context"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Beyond Criterion Position: Order and Context Effects in Rubric-Based LLM Evaluation"
+  authors:
+    - family-names: Ding
+      given-names: Suhan
+    - family-names: Fang
+      given-names: Hanpei
+    - family-names: Sakai
+      given-names: Tetsuya
+  collection-title: "Proceedings of the Twentieth ACM International Conference on Web Search and Data Mining"
+  conference:
+    name: "WSDM '27"
+    city: Hong Kong
+    country: CN
+  publisher:
+    name: Association for Computing Machinery
+    city: New York
+    region: NY
+    country: US
+  year: 2027
+  pages: 5
+  doi: "10.1145/3862322.3877496"

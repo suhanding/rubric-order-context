@@ -1,0 +1,4 @@
+# Keep the manifest valid when checking out text files on Windows.
+* text=auto eol=lf
+*.gz binary
+*.pdf binary
