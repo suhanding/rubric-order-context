@@ -10,6 +10,8 @@ import bootstrap_results
 import make_figures
 import make_tables
 import matched_order
+import multiple_testing
+import request_diagnostics
 import rq1_order
 import rq2_surrounding
 import rq3_agreement
@@ -23,6 +25,8 @@ for directory in (results, figures, tables):
 for analysis in (rq1_order, matched_order, rq2_surrounding, rq3_agreement, agreement_levels):
     analysis.run(results)
 bootstrap_results.run(results)
+multiple_testing.run(results, tables)
+request_diagnostics.run(results, tables)
 make_figures.run(results, figures)
 make_tables.agreement_table(results, tables)
 make_tables.design_tables(results, tables)

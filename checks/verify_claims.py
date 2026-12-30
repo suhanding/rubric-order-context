@@ -292,8 +292,69 @@ def bootstrap_pvalues():
     assert len(removal) == 6 and removal.p_raw.lt(.01).all()
 
 
+def sensitivity():
+    adjusted = read("multiple_testing")
+    keys = ["dataset", "model", "comparison"]
+    assert len(adjusted) == 198 and adjusted.family_size.eq(18).all()
+    for outcome, counts in (("human_agreement", [42, 24, 30]), ("score_change", [87, 85, 87])):
+        source = read(outcome + "_pvalues").set_index(keys, verify_integrity=True).sort_index()
+        part = adjusted[adjusted.outcome.eq(outcome)].set_index(keys, verify_integrity=True).sort_index()
+        pd.testing.assert_frame_equal(part[["effect", "p_raw"]], source[["effect", "p_raw"]])
+        for method, count in zip(("raw", "holm", "bh"), counts, strict=True):
+            flags = part[method + "_below_05"]
+            assert flags.eq(part["p_" + method].lt(.05)).all() and flags.sum() == count
+        assert part.p_raw.le(part.p_bh).all() and part.p_bh.le(part.p_holm).all()
+        # Independent rank-by-rank check from the saved counts, before CSV rounding.
+        for _, family in source.groupby(level="comparison"):
+            assert len(family) == 18
+            tail = family[["draws_le_zero", "draws_ge_zero"]].min(axis=1)
+            raw = (2 * (tail + 1) / (family.draws + 1)).clip(upper=1).sort_values()
+            p = raw.to_list()
+            holm = [min(1, max(p[j] * (18 - j) for j in range(i + 1))) for i in range(18)]
+            bh = [min(1, min(p[j] * 18 / (j + 1) for j in range(i, 18))) for i in range(18)]
+            np.testing.assert_allclose(part.loc[raw.index, "p_holm"], holm, atol=5.1e-11, rtol=0)
+            np.testing.assert_allclose(part.loc[raw.index, "p_bh"], bh, atol=5.1e-11, rtol=0)
+
+    decisions = ["raw_below_05", "holm_below_05", "bh_below_05"]
+    human = adjusted[adjusted.outcome.eq("human_agreement")]
+    displayed = human[human.comparison.ne("F_S_minus_F_O")]
+    assert len(displayed) == 90 and displayed[decisions].sum().tolist() == [39, 23, 29]
+    reversals = human[human.dataset.eq("ruverbench") & human.comparison.isin(["criterion_order", "score_order"])]
+    assert len(reversals) == 12 and reversals.effect.lt(0).all()
+    assert reversals[decisions].sum().tolist() == [11, 9, 10]
+    removal = human[human.comparison.eq("T_minus_F_O") & human.raw_below_05]
+    assert removal.effect.gt(0).all() and removal[decisions].sum().tolist() == [10, 6, 7]
+    for key in ("criterion_order_excess", "score_order_excess", "F_S_excess", "T_minus_F_S"):
+        score = adjusted[adjusted.comparison.eq(key)]
+        assert len(score) == 18 and score.effect.gt(0).all() and score[decisions].all().all()
+
+
+def request_diagnostics():
+    frame = read("request_diagnostics")
+    assert len(frame) == 59 and not frame.duplicated(["dataset", "model", "protocol"]).any()
+    assert frame.expected_requests.sum() == 695934 and frame.final_invalid.eq(0).all()
+    assert frame.expected_requests.eq(frame.valid_requests).all()
+    assert frame.first_attempt_valid.isna().equals(frame.retry_used.isna())
+    assert frame.first_attempt_valid_rate.isna().equals(frame.first_attempt_valid.isna())
+    known = frame.dropna(subset=["first_attempt_valid"])
+    assert known.expected_requests.sum() == 578390 and known.first_attempt_valid.sum() == 578387
+    np.testing.assert_allclose(known.first_attempt_valid_rate, known.first_attempt_valid / known.expected_requests,
+                               atol=5.1e-11, rtol=0)
+    assert known.first_attempt_failures.eq(known.retry_used).all()
+    assert known.loc[known.retry_used.gt(0), ["dataset", "model", "protocol", "retry_used"]].values.tolist() == [
+        ["helpsteer2", "gemma-3-12b-it", "reordering", 3]]
+    lengths = frame.dropna(subset=["length_terminated"])
+    assert lengths.expected_requests.sum() == 605270 and lengths.length_terminated.eq(0).all()
+    order = frame[frame.protocol.eq("order")]
+    detail = order.dropna(subset=["first_attempt_valid"])
+    assert len(order) == 18 and order.valid_requests.sum() == 94176
+    assert len(detail) == 16 and detail.first_attempt_valid.sum() == 83600
+    assert detail.first_attempt_valid.eq(detail.expected_requests).all()
+    assert frame.loc[frame.length_terminated.isna(), "model"].eq("llama-3.3-70b-instruct").all()
+
+
 if __name__ == "__main__":
     for check in (design, order, question_flips, matched_order, surrounding, agreement,
-                  supplemental_agreement, bootstrap_pvalues):
+                  supplemental_agreement, bootstrap_pvalues, sensitivity, request_diagnostics):
         check()
     print("Manuscript claim assertions passed")

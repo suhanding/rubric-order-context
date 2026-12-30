@@ -78,6 +78,27 @@ The two Gemma-3-27B comparisons share the same control. All changed pair directi
 
 We retain the archived counts and use the same paired bootstrap as in the paper. Each discrepancy amounts to 2 / 2,400, or 0.083 percentage points, in the model-level difference. Both affected F_S comparisons remain non-significant under either calculation. The reconstruction used author-side records. The repository checks consistency from aggregated counts without distributing human report labels.
 
+## Request diagnostics
+
+The [archived counts](request_diagnostics.csv) cover the runs that supplied the scores. They contain 294 rows by condition and run, plus five rows with only final totals (`condition=all`, `run=NA`). Each row identifies a dataset, model, scoring protocol and experimental batch. The [analysis](../analysis/request_diagnostics.py) checks the full schedule and produces [59 model summaries](../results/request_diagnostics.csv) and [tables by batch](../tables/request_diagnostics.md). Reproduction starts from the counters. The raw responses and service logs are outside the release.
+
+Each scheduled request counts once, even if the client retried it. One order request scores a report dimension on AEOLLM-2, an answer on RuVerBench or a response on HelpSteer2. This gives 640, 284 and 1,038 requests per condition and run, respectively. A single-score request covers one target, giving 3,360, 1,461 and 5,190 requests. The AEOLLM-2 runs include 160 targets later excluded from the fixed-target score-change analysis. Each condition ran twice.
+
+| Protocol | Batch | Requests counted |
+| --- | --- | --- |
+| `order` | E13-B0 | OO, RO, OR and RR. RuVerBench and HelpSteer2 reuse OO for J. |
+| `joint` | E9-A3, E12-A0 | Separate J requests for AEOLLM-2 only. |
+| `scope` | E16-B0 | F_O and T for all models except Llama-3.3-70B. |
+| `fixed_target`, `full_reversal` | E13-A0, E10-C0 | AEOLLM-2 Qwen3.5-9B and Gemma-3-12B use separate original-order runs for F_S and F_R. |
+| `reordering` | E15-A0 | F_S and F_R share one original-order control (`F_O_matched`) for the remaining cases except Llama-3.3-70B. |
+| `combined_single` | E15-A0 | Llama-3.3-70B shares F_O across T, F_S and F_R on each dataset. |
+
+**Counter definitions.** `expected_requests` counts scheduled requests and `valid_requests` counts final successes under the [historical decoder](../prompts/README.md#validation-and-historical-decoding). For the five rows with only completion totals, the original export checked completed counts against valid counts. `first_attempt_valid` counts first recorded attempts accepted by that decoder. `retry_used` counts requests that needed at least one retry. `length_terminated` counts requests with a recorded length stop during generation. It cannot detect input truncation.
+
+E9-A3, E10-C0 and E12-A0 summarize client passes for each request. E13, E15 and E16 use the retained result for each request and its internal retry information where available. The counters cannot separate service errors from decoding failures, identify repaired responses or measure strict JSON compliance. The three recorded retries occurred on HelpSteer2 with Gemma-3-12B. All three requests ultimately succeeded.
+
+**Coverage.** All 695,934 scheduled requests have final counts. First-attempt and retry counts cover 578,390 requests, of which 578,387 succeeded on the first recorded attempt. Length counters cover 605,270 requests and record zero length stops. The five completion-only rows account for 90,664 Llama-3.3-70B requests. The 26,880 E13-A0 requests have length counts but lack per-run first-attempt and retry counts. Missing counters and derived rates remain `NA`. To pool rates, sum the numerator and denominator over the same rows with observed counters.
+
 ## Sources and terms
 
 - **HelpSteer2.** NVIDIA, Wang et al. (2024), *HelpSteer2: Open-source dataset for training top-performing reward models*. The annotation extract selects the five numeric ratings from validation and adds stable response IDs. Distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Dataset card](https://huggingface.co/datasets/nvidia/HelpSteer2).
