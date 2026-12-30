@@ -32,7 +32,7 @@ bash analysis/reproduce.sh
 
 The script verifies [file checksums](manifest.json), rebuilds the results, checks the paper's numerical claims and compares the outputs with the committed files. A successful run ends with `All regenerated CSVs, figures, and tables match the release`.
 
-To keep the 28 CSVs, six tables, two paper figures (PDF) and one supplementary figure (SVG), run `bash analysis/reproduce.sh rebuilt` with a new or empty directory. The [plotting script](analysis/make_figures.py) draws all three figures from the rebuilt CSVs. To run the offline unit tests, use `python -m unittest discover -s checks`.
+To keep the 28 CSVs, six tables, two paper figures (PDF) and two supplementary figures (SVG), run `bash analysis/reproduce.sh rebuilt` with a new or empty directory. The [plotting script](analysis/make_figures.py) draws all four figures from the rebuilt CSVs. To run the offline unit tests, use `python -m unittest discover -s checks`.
 
 ## Find a result
 
@@ -47,7 +47,7 @@ The [claim index](results/claims.md) gives the row filters for the paper's numer
 
 ### Supplementary analyses
 
-- [Order alignment and absolute agreement](tables/agreement_levels.md) compare all four order settings and give [per-run agreement](results/agreement_levels.csv), [alignment contrasts](results/order_alignment.csv) and [mean scores](results/order_score_levels.csv).
+- The [order alignment figure](figures/order_alignment.svg) compares matched and mismatched orders. The [agreement tables](tables/agreement_levels.md) give absolute values for all four settings. See also [per-run agreement](results/agreement_levels.csv), [alignment contrasts](results/order_alignment.csv) and [mean scores](results/order_score_levels.csv).
 - [Multiple comparisons](tables/multiple_testing.md) show which results pass Holm or Benjamini–Hochberg adjustment. The [198 individual tests](results/multiple_testing.csv) include the original and adjusted p-values.
 - [Request diagnostics](tables/request_diagnostics.md) summarize [archived counts](data/request_diagnostics.csv) by [model and scoring protocol](results/request_diagnostics.csv), including coverage gaps.
 
@@ -65,7 +65,13 @@ The horizontal axis retains the original question IDs. The three means in each p
 
 For example, Llama-3.1-8B reverses its preference in 862 of 2,400 pair observations (35.9%). Counting all transitions, including those involving ties, 460 judgments become correct and 434 become incorrect. That net gain of 26 moves accuracy from 59.6% to 60.7%.
 
-**Matched and mismatched orders.** The [supplementary tables](tables/agreement_levels.md) compare mean human agreement under OO and RR with the mean under RO and OR. On RuVerBench, the matched mean is higher for all six models by 1.25–6.11 percentage points. Excluding single-requirement answers gives a range of 1.28–6.22 points. On AEOLLM-2, three models have higher agreement under matched orders and three have lower agreement. On HelpSteer2, four have higher agreement and two have lower agreement. These descriptive differences summarize the four tested configurations. They do not establish a general penalty for mismatched orders.
+**Matched and mismatched orders.** We compare mean agreement with human judgments under matched orders (`OO` and `RR`) with that under mismatched orders (`RO` and `OR`). On RuVerBench, agreement is higher under matched orders for all six models, by 1.25–6.11 percentage points. Excluding answers with only one requirement gives a similar range of 1.28–6.22 points.
+
+On AEOLLM-2, three models show higher agreement under matched orders and three show lower agreement. On HelpSteer2, four models show higher agreement and two show lower agreement.
+
+![Matched minus mismatched agreement for six judges. All six differences are positive on RuVerBench. The direction varies by judge on AEOLLM-2 and HelpSteer2.](figures/order_alignment.svg)
+
+These [descriptive comparisons](results/order_alignment.csv) cover the [four tested order configurations](tables/agreement_levels.md). They do not establish a general penalty for mismatched orders.
 
 For [absolute agreement](results/agreement_levels.csv), choose the F_O control from the same design as the condition of interest. [The data notes](data/README.md#agreement-levels) explain the controls and the reconstructed Llama-3.3-70B F_R value. [The numerical note](data/README.md#ties-in-weighted-report-totals) documents how arithmetic near a tie can affect the AEOLLM-2 counts.
 

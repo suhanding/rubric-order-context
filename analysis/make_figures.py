@@ -1,4 +1,4 @@
-"""Render the paper figures and the question-level supplement from rebuilt results."""
+"""Render the paper and supplementary figures from rebuilt results."""
 from __future__ import annotations
 
 from io import StringIO
@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
 import numpy as np
 import pandas as pd
 
@@ -175,18 +176,91 @@ def question_flip_figure(data: pd.DataFrame) -> Figure:
     return figure
 
 
-def make_question_flips(source, destination):
-    data = pd.read_csv(source / "report_pair_flips_by_question.csv")
+def alignment_figure(data: pd.DataFrame) -> Figure:
+    """Show matched minus mismatched agreement for the full Table 3 populations."""
+    # The separate RuVerBench sensitivity analysis excludes single-requirement answers.
+    full = data[data.population.eq("all")].set_index(["dataset", "model"], verify_integrity=True)
+    expected = pd.MultiIndex.from_product([DATASETS, MODELS])
+    if set(full.index) != set(expected):
+        raise ValueError("Expected one full-population contrast per dataset and judge")
+    panels = {
+        "aeollm2": ("AEOLLM-2", "Pair accuracy (pp)", "pair_accuracy", 1200),
+        "ruverbench": ("RuVerBench", "Label accuracy (pp)", "label_accuracy", 1615),
+        "helpsteer2": ("HelpSteer2", "Mean attribute Spearman ρ", "mean_attribute_spearman", 5190),
+    }
+    ink, muted = "#162B3F", "#465E72"
+    positive, negative = "#00786F", "#954276"
+    grid, baseline = "#DFE7EC", "#8497A7"
+    figure = Figure(figsize=(13.6, 6.3), facecolor="white")
+    figure.text(.032, .911, "Agreement with human judgments by order alignment",
+                fontsize=21, color=ink, weight="bold")
+    figure.text(.033, .846, "Mean for matched orders (OO, RR) minus mean for mismatched orders (RO, OR)",
+                color=muted, fontsize=13.1)
+    for x, color, label in ((.033, negative, "Higher with mismatched orders"),
+                            (.357, positive, "Higher with matched orders")):
+        figure.add_artist(Rectangle((x, .772), .017, .021, transform=figure.transFigure,
+                                    facecolor=color, edgecolor="none"))
+        figure.text(x + .026, .782, label, color=ink, va="center", fontsize=12)
+    for y in (.727, .079):
+        figure.add_artist(Line2D([.032, .971], [y, y], transform=figure.transFigure,
+                                 color=grid, linewidth=.8))
+    width, gap = .248, .027
+    top, bottom = .579, .158
+    figure.text(.033, .612, "Judge", fontsize=12.1, weight="bold", color=muted, va="center")
+    for i, label in enumerate(LABELS):
+        y = top - (i + .5) * (top - bottom) / len(LABELS)
+        figure.text(.033, y, label, fontsize=12.5, va="center", color=ink)
+
+    for k, dataset in enumerate(DATASETS):
+        title, unit, metric, n = panels[dataset]
+        panel = full.loc[dataset].loc[list(MODELS)]
+        if not panel.metric.eq(metric).all() or not panel.n_per_run.eq(n).all():
+            raise ValueError(f"Unexpected agreement metric or population for {dataset}")
+        rho = dataset == "helpsteer2"
+        values = panel.matched_minus_mismatched.to_numpy() * (1 if rho else 100)
+        limits = (-.0345, .0175) if rho else (-4., 8.75)
+        if not ((values > limits[0]) & (values < limits[1])).all():
+            raise ValueError(f"Check the alignment axis limits for {dataset}")
+        ticks = [-.03, -.02, -.01, 0, .01] if rho else [-2, 0, 2, 4, 6, 8]
+        tick_labels = ["0" if t == 0 else f"{t:+.{2 if rho else 0}f}".replace("-", "−")
+                       for t in ticks]
+        left = .174 + k * (width + gap)
+        axis = figure.add_axes([left, bottom, width, top - bottom], facecolor="white")
+        figure.text(left + width / 2, .666, title, ha="center", va="center",
+                    fontsize=15, weight="bold", color=ink)
+        figure.text(left + width / 2, .612, unit, ha="center", va="center", fontsize=11.9, color=muted)
+        axis.set_xlim(limits)
+        axis.set_ylim(len(MODELS) - .5, -.5)
+        axis.set_xticks(ticks, tick_labels)
+        axis.tick_params(axis="x", length=0, pad=7, labelsize=10.9, labelcolor=muted)
+        axis.set_yticks([])
+        axis.spines[:].set_visible(False)
+        for tick in ticks:
+            axis.axvline(tick, color=baseline if tick == 0 else grid,
+                         linewidth=1.1 if tick == 0 else .65, zorder=0)
+        for i, value in enumerate(values):
+            color = positive if value > 0 else negative
+            axis.barh(i, value, height=.40, color=color, zorder=2)
+            label = f"{value:+.{4 if rho else 2}f}".replace("-", "−")
+            axis.annotate(label, xy=(value, i), xytext=(4.3 if value > 0 else -4.3, 0),
+                          textcoords="offset points", va="center", ha="left" if value > 0 else "right",
+                          color=color, fontsize=11.8, weight="bold",
+                          bbox=dict(facecolor="white", edgecolor="none", pad=.8))
+    figure.text(.033, .029, "Each condition averages two runs. Differences are descriptive. "
+                "The first two panels use percentage points (pp).", color=muted, fontsize=11.1)
+    return figure
+
+
+def make_supplement(source, destination, stem, draw, *, title, salt):
+    data = pd.read_csv(source / f"{stem}.csv")
     # Keep SVG IDs, metadata and line endings stable across runs and checkouts.
     with plt.rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "path",
-                         "svg.hashsalt": "aeollm2-question-flips"}):
-        figure = question_flip_figure(data)
+                         "svg.hashsalt": salt}):
+        figure = draw(data)
         svg = StringIO()
-        figure.savefig(svg, format="svg", metadata={
-            "Title": "AEOLLM-2 report-pair ranking flips by question", "Date": None,
-        })
+        figure.savefig(svg, format="svg", metadata={"Title": title, "Date": None})
     lines = (line.rstrip() for line in svg.getvalue().splitlines())
-    (destination / "report_pair_flips_by_question.svg").write_text(
+    (destination / f"{stem}.svg").write_text(
         "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -195,4 +269,7 @@ def run(source, destination):
         style()
         for name in FIGURES:
             make_figure(name, source, destination)
-    make_question_flips(source, destination)
+    make_supplement(source, destination, "report_pair_flips_by_question", question_flip_figure,
+                    title="AEOLLM-2 report-pair ranking flips by question", salt="aeollm2-question-flips")
+    make_supplement(source, destination, "order_alignment", alignment_figure,
+                    title="Human agreement under matched and mismatched orders", salt="order-alignment")
