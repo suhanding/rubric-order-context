@@ -2,9 +2,10 @@
 import numpy as np
 import pandas as pd
 
+from agreement_levels import load_reordering_runs
 from common import (DATA, DATASETS, MODELS, N, SEED, cluster_layout, indices, load,
                     repeat_mean, samples, save, stats)
-from rq1_order import ORDER_SEED
+from rq1_order import ORDER_SEED, QUESTIONS
 
 SCOPE_COMPARISONS = {"J_minus_F_O": ("J", "F_O"), "T_minus_F_O": ("T", "F_O"),
                      "T_minus_J": ("T", "J")}
@@ -58,6 +59,7 @@ def run(output):
     order_counts = pd.read_csv(DATA / "aeollm2_stats/order_accuracy.csv")
     scope_counts = pd.read_csv(DATA / "aeollm2_stats/surrounding_accuracy.csv")
     reordering_counts = pd.read_csv(DATA / "aeollm2_stats/surrounding_order_accuracy.csv")
+    runs = load_reordering_runs()
     ae_rng = np.random.default_rng(20261018)
     external_rng = np.random.default_rng(20261019)
     order_rows, scope_rows, transitions = [], [], []
@@ -99,10 +101,17 @@ def run(output):
                                             corrected=int((a & ~b).sum()), harmed=int((~a & b).sum()),
                                             accuracy_difference=(a.sum() - b.sum()) / a.size))
             if dataset == "aeollm2" and model != MODELS[-1]:
-                delta = reordering_counts[reordering_counts.model.eq(model)].sort_values(
-                    "question_id").net_correct_pairs.to_numpy() / 240
+                # Keep the original question-level paired bootstrap. Run totals supply
+                # absolute levels without reconstructing missing question-specific levels.
+                by_q = reordering_counts[reordering_counts.model.eq(model)].sort_values("question_id")
+                pair_counts = runs.loc[model, ["correct_1", "correct_2"]].sum(axis=1)
+                before, after = pair_counts["F_O_matched"], pair_counts["F_S"]
+                if tuple(by_q.question_id) != QUESTIONS or by_q.net_correct_pairs.sum() != after - before:
+                    raise ValueError(f"Inconsistent AEOLLM-2 reordering totals for {model}")
+                delta = by_q.net_correct_pairs.to_numpy() / 240
                 ix = indices(10, ae_rng)
                 reordering = stats(np.r_[delta.mean(), delta[ix].mean(axis=1)], "effect", test=True)
+                reordering.update(reference_quality=before / 2400, changed_quality=after / 2400)
                 # Advance through the other metrics and full-list comparison in the original analysis.
                 ae_rng.integers(10, size=(5, N, 10))
             else:

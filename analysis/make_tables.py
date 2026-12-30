@@ -82,3 +82,55 @@ def design_tables(source, destination):
     table = ["| Condition | Criteria shown | Scores requested |", "| --- | --- | --- |"]
     table.extend(f"| {r.condition} | {r.criteria_shown} | {r.scores_requested} |" for r in frame.itertuples())
     (destination / "design.md").write_text("\n".join(table) + "\n", encoding="utf-8", newline="\n")
+
+
+def agreement_levels(source, destination):
+    """Render the supplemental tables from their CSV counterparts."""
+    alignment = pd.read_csv(source / "order_alignment.csv").set_index(
+        ["dataset", "population", "model"], verify_integrity=True)
+    levels = pd.read_csv(source / "agreement_levels.csv").set_index(
+        ["dataset", "model", "design", "condition"], verify_integrity=True)
+    lines = ["# Human agreement by condition", "",
+             "Each entry averages two runs. Matched averages OO and RR. Mismatched averages RO and OR. "
+             "The last column gives matched minus mismatched, calculated before display rounding.", "",
+             "The last table for each dataset places each original-order control beside its comparison. "
+             "Use the first F_O for J and T, the second for F_S and the third for F_R. "
+             "Repeated controls can refer to the same runs. See the [counting rules](../data/README.md#agreement-levels)."]
+    panels = [("aeollm2", "AEOLLM-2", "Pair accuracy (%)", 100, 2),
+              ("ruverbench", "RuVerBench", "Label accuracy (%)", 100, 2),
+              ("helpsteer2", "HelpSteer2", "Mean attribute Spearman correlation", 1, 4)]
+    for dataset, title, metric, scale, digits in panels:
+        units = {"aeollm2": "pairs", "ruverbench": "requirements", "helpsteer2": "attribute ratings"}[dataset]
+        def cell(value, signed=False):
+            text = number(value * scale, digits)
+            return text if signed else text.lstrip("+")
+
+        lines.extend(["", f"## {title}", "", metric + (". Differences are in percentage points." if scale == 100 else ".")])
+        for population in (["all", "multiple_criteria"] if dataset == "ruverbench" else ["all"]):
+            part = alignment.loc[(dataset, population, slice(None)), :]
+            n = part.n_per_run.iloc[0]
+            heading = "Multiple requirements only" if population != "all" else "Order comparisons"
+            lines.extend(["", f"### {heading} ({n:,} {units} per run)", "",
+                          "| Model | OO | RO | OR | RR | Matched | Mismatched | Difference |",
+                          "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
+            for model, label in zip(MODELS, LABELS):
+                row = alignment.loc[dataset, population, model]
+                cells = [cell(row[k]) for k in (*CONDITIONS, "matched", "mismatched")]
+                cells.append(cell(row.matched_minus_mismatched, signed=True))
+                lines.append("| " + " | ".join([label, *cells]) + " |")
+        n = levels.loc[(dataset, MODELS[0], "scope", "J"), "n_per_run"]
+        lines.extend(["", f"### Scoring scope and reordering ({n:,} {units} per run)", "",
+                      "| Model | F_O (scope) | J | T | F_O (for F_S) | F_S | F_O (for F_R) | F_R |",
+                      "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
+        for model, label in zip(MODELS, LABELS):
+            cells = []
+            for design, conditions in (("scope", ("F_O", "J", "T")), ("fixed_target", ("F_O", "F_S")),
+                                       ("full_reversal", ("F_O", "F_R"))):
+                for condition in conditions:
+                    row = levels.loc[dataset, model, design, condition]
+                    cells.append(cell(row.mean_agreement) + ("†" if row.source == "recomputed" else ""))
+            lines.append("| " + " | ".join([label, *cells]) + " |")
+        if dataset == "aeollm2":
+            lines.extend(["", "† Llama-3.3-70B F_R uses a reconstruction from saved scores "
+                          "(777 and 780 correct pairs). No independent archived total was available."])
+    (destination / "agreement_levels.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

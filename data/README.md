@@ -35,6 +35,49 @@ For the OO to RR counts, we rounded each weighted dimension score to four decima
 
 The [score analysis](../analysis/matched_order.py) pairs OO and RR within the same run for every eligible target in `order/`. It takes the absolute difference before averaging over targets and runs. In [the results](../results/matched_order_scores.csv), `mean_absolute_change` is a fraction of changed judgments on binary RuVerBench (1,588 × 2 observations per model) and a distance on the 0–4 scale on HelpSteer2 (5,190 × 2). RuVerBench excludes the 27 single-requirement answers here. The two order contrasts in Table 3 use all 1,615 targets for accuracy.
 
+## Agreement levels
+
+The [absolute levels](../results/agreement_levels.csv) cover six models and three datasets. Each model and dataset has eleven rows for nine conditions because F_O appears in three comparisons. Select by `dataset`, `model`, `design` and `condition`. The `input_condition` column identifies the corresponding score or count field. The same observations may appear in more than one comparison.
+
+| Design | Conditions | Original-order control |
+| --- | --- | --- |
+| `order` | OO, RO, OR, RR | OO |
+| `scope` | F_O, J, T | F_O from the scoring-scope runs |
+| `fixed_target` | F_O, F_S | F_O_matched |
+| `full_reversal` | F_O, F_R | F_O_matched, except for the two separate controls below |
+
+For AEOLLM-2, Qwen3.5-9B and Gemma-3-12B use `F_O_full_reverse` for F_R. The other four models share the original-order runs across the two reorderings. Llama-3.3-70B also shares these runs with the scope comparison on all three datasets. For that model the AEOLLM-2 counts use `F_O` from [surrounding accuracy](aeollm2_stats/surrounding_accuracy.csv). The two external datasets retain the identical scores in both control columns. Their J scores reuse OO on the eligible targets.
+
+For each run, `n_per_run` counts 1,200 report pairs for AEOLLM-2, 1,615 requirements for RuVerBench order comparisons or 1,461 for its other designs, and 5,190 attribute ratings for HelpSteer2. The two accuracy measures divide `correct_1` and `correct_2` by this denominator. For HelpSteer2 the correct-count fields are empty. We compute Spearman correlation separately for each attribute over 1,038 responses using average ranks for ties, then average the five correlations. In all cases `mean_agreement` averages the two run estimates.
+
+The [additional AEOLLM-2 inputs](aeollm2_stats/reordering_runs.csv) give two correct-pair counts per condition. The count sources are as follows.
+
+| Source | Meaning |
+| --- | --- |
+| `archived_questions` | Sum of archived counts over ten questions per run. These include the original order and scope summaries and the two models with separate reversal controls. |
+| `archived_runs` | Counts recovered from archived run accuracies on 1,200 pairs and checked against the paired contrasts. |
+| `recomputed` | Only Llama-3.3-70B F_R. We recovered 777 and 780 correct pairs from saved target scores and the benchmark weights and judgments. The mean accuracy is 1,557 / 2,400 = 64.875%. No separate archived total was available. |
+| `scores_and_labels` | RuVerBench and HelpSteer2 agreement computed directly from the released scores and numeric labels. |
+
+AEOLLM-2 agreement uses complete reports with all 3,360 targets. The released target-level F_S scores cover only the 3,200 eligible targets for the score-change analysis. Reproduction of agreement therefore starts from the pair summaries. For the first five models, the F_S bootstrap still uses the [archived question-level differences](aeollm2_stats/surrounding_order_accuracy.csv). The analysis checks that their sum equals the difference between the corresponding run totals.
+
+### Ties in weighted report totals
+
+The original scoring procedure rounds each dimension score to four decimal places, combines the dimensions with normalized weights and compares the sign of the difference between report totals. It uses exact equality for a tie. Floating-point evaluation can break a mathematical tie by one rounding step.
+
+In a reconstruction of 100 question-level comparisons across five models, two ways of accumulating the four weighted dimensions differed on four net counts. Each entry below is the change in correctly ordered report pairs relative to the corresponding F_O across both runs of a question (240 observations).
+
+| Model | Question | Condition | Archived | Local matrix product | Fused calculation |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Gemma-3-12B | 6 | F_R | −10 | −12 | −10 |
+| Gemma-3-27B | 6 | F_S | −5 | −7 | −5 |
+| Gemma-3-27B | 6 | F_R | −16 | −18 | −16 |
+| Llama-3.1-8B | 1 | F_S | −5 | −7 | −5 |
+
+The two Gemma-3-27B comparisons share the same control. All changed pair directions in this check involved ties in exact decimal arithmetic after dimension rounding. The largest absolute margin was about 1.78 × 10⁻¹⁵. Starting with the second weighted dimension and accumulating the first, third and fourth via fused multiply-add reproduced all 100 archived differences. The dimensions in index order are comprehensiveness, insight, instruction following and readability. This check establishes numerical sensitivity. The archived environment does not identify the original matrix multiplication kernel.
+
+We retain the archived counts and use the same paired bootstrap as in the paper. Each discrepancy amounts to 2 / 2,400, or 0.083 percentage points, in the model-level difference. Both affected F_S comparisons remain non-significant under either calculation. The reconstruction used author-side records. The repository checks consistency from aggregated counts without distributing human report labels.
+
 ## Sources and terms
 
 - **HelpSteer2.** NVIDIA, Wang et al. (2024), *HelpSteer2: Open-source dataset for training top-performing reward models*. The annotation extract selects the five numeric ratings from validation and adds stable response IDs. Distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Dataset card](https://huggingface.co/datasets/nvidia/HelpSteer2).

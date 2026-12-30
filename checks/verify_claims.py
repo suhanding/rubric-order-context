@@ -207,6 +207,69 @@ def agreement():
         assert observed == expected
 
 
+def supplemental_agreement():
+    """Reconcile all absolute levels with the paper's paired contrasts."""
+    levels = read("agreement_levels")
+    keys = ["dataset", "model"]
+    assert len(levels) == 198 and not levels.duplicated(keys + ["design", "condition"]).any()
+    assert levels.groupby(keys).size().eq(11).all()
+    np.testing.assert_allclose(levels.mean_agreement, (levels.run_1 + levels.run_2) / 2, rtol=0, atol=1.1e-10)
+    for dataset, n_order, n_scope in (("aeollm2", 1200, 1200), ("ruverbench", 1615, 1461),
+                                      ("helpsteer2", 5190, 5190)):
+        d = levels[levels.dataset.eq(dataset)]
+        assert len(d) == 66 and d.n_per_run.eq(np.where(d.design.eq("order"), n_order, n_scope)).all()
+        for r in (1, 2):
+            correct = d[f"correct_{r}"]
+            if dataset == "helpsteer2":
+                assert correct.isna().all() and d[f"run_{r}"].between(-1, 1).all()
+            else:
+                assert correct.between(0, d.n_per_run).all()
+                np.testing.assert_allclose(correct / d.n_per_run, d[f"run_{r}"], atol=5.1e-11, rtol=0)
+    computed = levels[levels.source.eq("recomputed")]
+    assert computed[keys + ["condition", "correct_1", "correct_2"]].values.tolist() == [
+        ["aeollm2", "llama-3.3-70b-instruct", "F_R", 777, 780]]
+    wide = levels.pivot(index=keys, columns=["design", "condition"], values="mean_agreement")
+    assert wide.shape == (18, 11) and wide.notna().all().all()
+    contrasts = pd.concat([read("order_agreement"), read("surrounding_agreement")])
+    for name, design, first, second in (
+        ("criterion_order", "order", "OO", "RO"), ("score_order", "order", "OO", "OR"),
+        ("T_minus_F_O", "scope", "F_O", "T"), ("J_minus_F_O", "scope", "F_O", "J"),
+        ("T_minus_J", "scope", "J", "T"), ("F_S_minus_F_O", "fixed_target", "F_O", "F_S"),
+    ):
+        rows = contrasts[contrasts.comparison.eq(name)].set_index(keys, verify_integrity=True).sort_index()
+        assert rows.index.equals(wide.index)
+        before, after = wide[design, first], wide[design, second]
+        np.testing.assert_allclose(rows.reference_quality, before, rtol=0, atol=1.1e-10)
+        np.testing.assert_allclose(rows.changed_quality, after, rtol=0, atol=1.1e-10)
+        np.testing.assert_allclose(rows.effect, after - before, rtol=0, atol=1.6e-10)
+
+    alignment = read("order_alignment")
+    scores = read("order_score_levels")
+    assert len(alignment) == 24 and len(scores) == 18
+    for frame in (alignment, scores):
+        matched = (frame.OO + frame.RR) / 2
+        mismatched = (frame.RO + frame.OR) / 2
+        np.testing.assert_allclose(frame.matched, matched, rtol=0, atol=1.1e-10)
+        np.testing.assert_allclose(frame.mismatched, mismatched, rtol=0, atol=1.1e-10)
+        np.testing.assert_allclose(frame.matched_minus_mismatched, matched - mismatched, rtol=0, atol=1.6e-10)
+    assert scores.set_index(keys, verify_integrity=True).sort_index().index.equals(wide.index)
+    primary = alignment[alignment.population.eq("all")].set_index(keys, verify_integrity=True).sort_index()
+    assert primary.index.equals(wide.index)
+    for condition in ("OO", "RO", "OR", "RR"):
+        np.testing.assert_allclose(primary[condition], wide["order", condition], rtol=0, atol=5.1e-11)
+    for dataset, count, limits, scale, digits in (
+        ("aeollm2", 3, (-1.08, 1.90), 100, 2), ("ruverbench", 6, (1.25, 6.11), 100, 2),
+        ("helpsteer2", 4, (-.0202, .0058), 1, 4),
+    ):
+        differences = primary.loc[dataset].matched_minus_mismatched
+        assert differences.gt(0).sum() == count
+        span(differences, limits, multiplier=scale, digits=digits)
+    subset = alignment[alignment.population.eq("multiple_criteria")]
+    assert set(subset.model) == set(primary.loc["ruverbench"].index)
+    assert subset.dataset.eq("ruverbench").all() and subset.n_per_run.eq(1588).all()
+    span(subset.matched_minus_mismatched, (1.28, 6.22), multiplier=100, digits=2)
+
+
 def bootstrap_pvalues():
     scores = read("score_change_pvalues")
     agreement = read("human_agreement_pvalues")
@@ -230,6 +293,7 @@ def bootstrap_pvalues():
 
 
 if __name__ == "__main__":
-    for check in (design, order, question_flips, matched_order, surrounding, agreement, bootstrap_pvalues):
+    for check in (design, order, question_flips, matched_order, surrounding, agreement,
+                  supplemental_agreement, bootstrap_pvalues):
         check()
     print("Manuscript claim assertions passed")

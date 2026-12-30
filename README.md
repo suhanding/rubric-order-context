@@ -18,6 +18,7 @@ The command verifies the manifest, recomputes the results, checks the manuscript
 | RQ1, individual questions and reversal of both orders | [Flips by question](results/report_pair_flips_by_question.csv), [AEOLLM-2 pair outcomes](results/matched_order_pairs.csv), [RuVerBench and HelpSteer2 score changes](results/matched_order_scores.csv) | `bash analysis/reproduce.sh` |
 | RQ2 and Figure 2 | [Figure source](results/figure2_source.csv), [paired gaps](results/paired_gaps.csv), [F_S/F_R ratios](results/reversal_ratios.csv) | `bash analysis/reproduce.sh` |
 | RQ3 and Table 3 | [90 displayed cells and intervals](results/agreement_display.csv), [order agreement](results/order_agreement.csv), [surrounding agreement, including F_S](results/surrounding_agreement.csv), [RuVerBench label-conditional rates](results/ruverbench_label_rates.csv) | `bash analysis/reproduce.sh` |
+| Supplementary comparisons | [Readable tables](tables/agreement_levels.md), [agreement by run](results/agreement_levels.csv), [order alignment](results/order_alignment.csv), [mean scores](results/order_score_levels.csv) | `bash analysis/reproduce.sh` |
 | Numerical claims in the main text | [Claim-to-row index](results/claims.md) | `bash analysis/reproduce.sh` |
 
 ## Reading the order comparisons
@@ -30,7 +31,11 @@ The first letter in `OO`, `RO`, `OR` and `RR` gives the order of the criteria. T
 
 For example, Llama-3.1-8B reverses its preference in 862 of 2,400 pair observations (35.9%). Counting all transitions, including those involving ties, 460 judgments become correct and 434 become incorrect. That net gain of 26 moves accuracy from 59.6% to 60.7%.
 
-Run `python -m unittest discover -s checks` from the repository root to test the counting rules, prompt formats and score alignment offline.
+**Matched and mismatched orders.** The [supplementary tables](tables/agreement_levels.md) compare mean human agreement under OO and RR with the mean under RO and OR. On RuVerBench, the matched mean is higher for all six models by 1.25–6.11 percentage points. Excluding single-requirement answers gives a range of 1.28–6.22 points. On AEOLLM-2, three models have higher agreement under matched orders and three have lower agreement. On HelpSteer2, four have higher agreement and two have lower agreement. These descriptive differences summarize the four tested configurations. They do not establish a general penalty for mismatched orders.
+
+For [absolute agreement](results/agreement_levels.csv), choose the F_O control from the same design as the condition of interest. [The data notes](data/README.md#agreement-levels) explain the controls and the reconstructed Llama-3.3-70B F_R value. [The numerical note](data/README.md#ties-in-weighted-report-totals) documents how arithmetic near a tie can affect the AEOLLM-2 counts.
+
+Run `python -m unittest discover -s checks` from the repository root to test the counting rules, agreement measures, prompt formats and score alignment offline.
 
 ## Analysis details
 
