@@ -29,7 +29,7 @@ The row selectors below use CSV column names and values. All percentages and per
 
 The [tables by model](../tables/agreement_levels.md) show both runs averaged within condition. The [absolute levels](agreement_levels.csv) also retain each run separately. The checks reconcile all 108 paired agreement estimates with the corresponding absolute levels, including the matched F_O control for F_S.
 
-The [alignment comparison](order_alignment.csv) uses `(OO + RR) / 2 − (RO + OR) / 2` on the human-agreement metric for each dataset. Use `population=all` for the Table 3 populations and `multiple_criteria` for the additional RuVerBench comparison. Positive values favor matched orders. The [mean score comparison](order_score_levels.csv) applies the same contrast to model scores on the Figure 1 populations, weighting AEOLLM-2 questions equally. A higher mean score indicates more generous scoring. It need not imply better agreement with human judgments. These summaries add no significance tests.
+The [alignment comparison](order_alignment.csv) uses `(OO + RR) / 2 − (RO + OR) / 2` on the human-agreement metric for each dataset. Use `population=all` for the Table 3 populations and `multiple_criteria` for the additional RuVerBench comparison. Positive values favor matched orders. The [mean score comparison](order_score_levels.csv) applies the same contrast to model scores on the Figure 1 populations, weighting AEOLLM-2 questions equally. A positive difference indicates higher mean scores under matched orders. HelpSteer2 includes complexity and verbosity, so a higher mean need not imply a more favorable judgment or closer agreement with humans. These summaries add no significance tests.
 
 ## Sensitivity and request coverage
 
